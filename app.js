@@ -88,7 +88,9 @@ async function loadFormation(name) {
         `;
 
         container.appendChild(card);
+
     });
+
 }
 
 window.loadFormation = loadFormation;
