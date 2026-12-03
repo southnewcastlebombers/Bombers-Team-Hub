@@ -1,73 +1,32 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbwmlsH0I-xkY-6d_tKV3WFhsXzlOKX9pLnAjYIbEW2nBdNe3ezOhUqEOHYyeivpqbrI/exec";
-
-let bombersData = {};
-
 async function fetchData() {
+
     const response = await fetch(API_URL);
+
     bombersData = await response.json();
-}
 
-async function loadFormation(name) {
+    if (bombersData.timestamp) {
 
-    if (!bombersData.formations) {
-        await fetchData();
-    }
+        const updated =
+            new Date(
+                bombersData.timestamp
+            );
 
-    const formation = bombersData.formations[name];
+        const formatted =
+            updated.toLocaleString(
+                "en-AU",
+                {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                    day: "numeric",
+                    month: "short"
+                }
+            );
 
-    if (!formation) {
-        alert("Formation not found");
-        return;
-    }
-
-    const container =
         document.getElementById(
-            "formationContainer"
-        );
+            "lastUpdated"
+        ).textContent =
+            formatted;
+    }
 
-    container.innerHTML = `
-        <h2 class="formation-title">
-            ${name}
-        </h2>
-    `;
-
-    formation.slice(1).forEach(row => {
-
-        const position = row[0];
-        const first = row[1];
-        const second = row[2];
-        const third = row[3];
-
-        const card =
-            document.createElement("div");
-
-        card.className = "depth-card";
-
-        card.innerHTML = `
-            <div class="depth-position">
-                ${position}
-            </div>
-
-            <div class="starter">
-                <strong>Starter</strong><br>
-                ${first || "-"}
-            </div>
-
-            <div class="second">
-                <strong>2nd String</strong><br>
-                ${second || "-"}
-            </div>
-
-            <div class="third">
-                <strong>3rd String</strong><br>
-                ${third || "-"}
-            </div>
-        `;
-
-        container.appendChild(card);
-    });
 }
-
-window.loadFormation = loadFormation;
-
-fetchData();
