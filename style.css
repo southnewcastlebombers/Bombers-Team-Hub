@@ -16,6 +16,7 @@ body{
     display:flex;
     align-items:center;
     justify-content:space-between;
+    gap:10px;
 }
 
 .logo{
@@ -32,15 +33,19 @@ body{
 .header-text h1{
     font-size:18px;
     margin:0;
+    line-height:1.1;
 }
 
 .header-text p{
     font-size:11px;
+    margin-top:3px;
 }
 
 main{
     padding:12px;
 }
+
+/* PANELS */
 
 .version-panel,
 section{
@@ -57,15 +62,24 @@ section{
     font-weight:bold;
 }
 
-.version-panel select{
-    width:100%;
-    padding:10px;
+/* LAST UPDATED */
+
+#lastUpdated{
+    text-align:center;
+    color:#0080C6;
+    font-size:20px;
+    font-weight:bold;
+    padding:8px;
 }
+
+/* HEADINGS */
 
 h2{
     color:#0080C6;
     margin-bottom:10px;
 }
+
+/* MENU BUTTONS */
 
 .menu-grid{
     display:grid;
@@ -81,7 +95,14 @@ h2{
     padding:14px;
     font-weight:bold;
     cursor:pointer;
+    transition:0.2s ease;
 }
+
+.menu-grid button:hover{
+    opacity:0.9;
+}
+
+/* FORMATION DISPLAY AREA */
 
 #formationContainer{
     background:white;
@@ -91,11 +112,16 @@ h2{
     box-shadow:0 2px 6px rgba(0,0,0,.08);
 }
 
+/* FORMATION TITLE */
+
 .formation-title{
     color:#0080C6;
     text-align:center;
+    font-size:24px;
     margin-bottom:15px;
 }
+
+/* POSITION CARD */
 
 .depth-card{
     border:2px solid #0080C6;
@@ -104,30 +130,41 @@ h2{
     overflow:hidden;
 }
 
+/* POSITION HEADER */
+
 .depth-position{
     background:#0080C6;
     color:white;
+    padding:10px;
     text-align:center;
     font-weight:bold;
-    padding:10px;
+    font-size:16px;
 }
+
+/* STARTER */
 
 .starter{
     padding:10px;
-    background:#e8f4ff;
+    background:#E8F4FF;
 }
+
+/* SECOND STRING */
 
 .second{
     padding:10px;
-    background:#fff8d6;
+    background:#FFF7CC;
 }
+
+/* THIRD STRING */
 
 .third{
     padding:10px;
-    background:#ffe5e5;
+    background:#FFE5E5;
 }
 
-@media(min-width:768px){
+/* DESKTOP VIEW */
+
+@media (min-width:768px){
 
     .logo{
         width:70px;
@@ -136,6 +173,10 @@ h2{
 
     .header-text h1{
         font-size:24px;
+    }
+
+    .header-text p{
+        font-size:14px;
     }
 
     #formationContainer{
