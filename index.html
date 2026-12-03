@@ -1,15 +1,104 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>South Newcastle Bombers AFC</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>South Newcastle Bombers AFC</title>
+
+<link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <h1>South Newcastle Bombers AFC</h1>
+<header class="header">
 
-    <p>Depth Chart Portal</p>
+    <img src="South Newcastle Bombers Logo.png" class="logo">
 
-    <p>Website setup successful.</p>
+    <div>
+        <h1>South Newcastle Bombers</h1>
+        <p>American Football Club</p>
+    </div>
+
+    <img src="South Newcastle Bombers Logo.png" class="logo">
+
+</header>
+
+<main>
+
+    <div class="version-box">
+        <label>Version</label>
+
+        <select id="versionSelect">
+            <option>Current</option>
+            <option>Week 3</option>
+            <option>Week 2</option>
+            <option>Week 1</option>
+        </select>
+    </div>
+
+    <section>
+
+        <h2>OFFENCE</h2>
+
+        <div class="grid">
+
+            <button onclick="loadFormation('11 Personnel')">11 Personnel</button>
+
+            <button onclick="loadFormation('12 Personnel')">12 Personnel</button>
+
+            <button onclick="loadFormation('21 Personnel')">21 Personnel</button>
+
+            <button onclick="loadFormation('22 Personnel')">22 Personnel</button>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>DEFENCE</h2>
+
+        <div class="grid">
+
+            <button onclick="loadFormation('2-3')">2-3</button>
+
+            <button onclick="loadFormation('2-4')">2-4</button>
+
+            <button onclick="loadFormation('3-2')">3-2</button>
+
+            <button onclick="loadFormation('3-3')">3-3</button>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>SPECIAL TEAMS</h2>
+
+        <div class="grid">
+
+            <button onclick="loadFormation('Kickoff')">Kickoff</button>
+
+            <button onclick="loadFormation('Kick Return')">Kick Return</button>
+
+            <button onclick="loadFormation('Punt')">Punt</button>
+
+            <button onclick="loadFormation('Punt Return')">Punt Return</button>
+
+            <button onclick="loadFormation('FG_PAT')">FG / PAT</button>
+
+            <button onclick="loadFormation('2_Point')">2 Point</button>
+
+        </div>
+
+    </section>
+
+    <div id="formationContainer"></div>
+
+</main>
+
+<script src="app.js"></script>
 
 </body>
 </html>
