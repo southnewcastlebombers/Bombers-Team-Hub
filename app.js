@@ -13,6 +13,7 @@ async function fetchData() {
         updated.toLocaleTimeString(
             "en-AU",
             {
+                timeZone: "Australia/Sydney",
                 hour: "numeric",
                 minute: "2-digit",
                 hour12: true
