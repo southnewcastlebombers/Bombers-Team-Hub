@@ -4,7 +4,10 @@ async function fetchData() {
 
     bombersData = await response.json();
 
-    if (bombersData.timestamp) {
+    if (
+        bombersData.timestamp &&
+        document.getElementById("lastUpdated")
+    ) {
 
         const updated =
             new Date(
@@ -12,21 +15,20 @@ async function fetchData() {
             );
 
         const formatted =
-            updated.toLocaleString(
+            updated.toLocaleTimeString(
                 "en-AU",
                 {
                     hour: "numeric",
                     minute: "2-digit",
-                    hour12: true,
-                    day: "numeric",
-                    month: "short"
+                    hour12: true
                 }
             );
 
         document.getElementById(
             "lastUpdated"
         ).textContent =
-            formatted;
+            `Last Updated: ${formatted}`;
+
     }
 
 }
