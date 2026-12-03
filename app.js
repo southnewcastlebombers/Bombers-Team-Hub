@@ -1,4 +1,4 @@
-const API_URL = "YOUR_APPS_SCRIPT_EXEC_URL";
+const API_URL = "https://script.google.com/macros/s/AKfycbwmlsH0I-xkY-6d_tKV3WFhsXzlOKX9pLnAjYIbEW2nBdNe3ezOhUqEOHYyeivpqbrI/exec";
 
 let bombersData = {};
 
