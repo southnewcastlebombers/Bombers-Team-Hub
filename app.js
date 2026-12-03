@@ -4,11 +4,9 @@ let bombersData = {};
 
 async function fetchData() {
 
-    const response =
-        await fetch(API_URL);
+    const response = await fetch(API_URL);
 
-    bombersData =
-        await response.json();
+    bombersData = await response.json();
 
 }
 
@@ -22,12 +20,17 @@ async function loadFormation(name) {
         bombersData.formations[name];
 
     if (!formation) {
+
         alert("Formation not found");
+
         return;
+
     }
 
     const container =
-        document.getElementById("formationContainer");
+        document.getElementById(
+            "formationContainer"
+        );
 
     container.innerHTML = "";
 
@@ -41,18 +44,34 @@ async function loadFormation(name) {
         const second = row[4];
         const third = row[5];
 
-        const card = document.createElement("div");
+        const card =
+            document.createElement("div");
 
-        card.className = "player-card";
+        card.className =
+            "player-card";
 
-        card.style.left = x + "%";
-        card.style.top = y + "%";
+        card.style.left =
+            x + "%";
+
+        card.style.top =
+            y + "%";
 
         card.innerHTML = `
-            <div class="position-title">${position}</div>
-            <div class="player">${first || ""}</div>
-            <div class="player">${second || ""}</div>
-            <div class="player">${third || ""}</div>
+            <div class="position-title">
+                ${position}
+            </div>
+
+            <div class="player">
+                ${first || ""}
+            </div>
+
+            <div class="player">
+                ${second || ""}
+            </div>
+
+            <div class="player">
+                ${third || ""}
+            </div>
         `;
 
         container.appendChild(card);
