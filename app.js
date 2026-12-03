@@ -4,29 +4,29 @@ async function fetchData() {
 
     bombersData = await response.json();
 
-    if (
-        bombersData.timestamp &&
-        document.getElementById("lastUpdated")
-    ) {
+    const updated =
+        new Date(
+            bombersData.timestamp
+        );
 
-        const updated =
-            new Date(
-                bombersData.timestamp
-            );
+    const formatted =
+        updated.toLocaleTimeString(
+            "en-AU",
+            {
+                hour: "numeric",
+                minute: "2-digit",
+                hour12: true
+            }
+        );
 
-        const formatted =
-            updated.toLocaleTimeString(
-                "en-AU",
-                {
-                    hour: "numeric",
-                    minute: "2-digit",
-                    hour12: true
-                }
-            );
-
+    const updateElement =
         document.getElementById(
             "lastUpdated"
-        ).textContent =
+        );
+
+    if (updateElement) {
+
+        updateElement.textContent =
             `Last Updated: ${formatted}`;
 
     }
