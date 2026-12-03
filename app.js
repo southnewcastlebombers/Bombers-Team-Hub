@@ -8,6 +8,7 @@ async function fetchData() {
 }
 
 async function loadFormation(name) {
+
     if (!bombersData.formations) {
         await fetchData();
     }
@@ -19,7 +20,10 @@ async function loadFormation(name) {
         return;
     }
 
-    const container = document.getElementById("formationContainer");
+    const container =
+        document.getElementById(
+            "formationContainer"
+        );
 
     container.innerHTML = "";
 
@@ -33,12 +37,17 @@ async function loadFormation(name) {
         const second = row[4];
         const third = row[5];
 
-        const card = document.createElement("div");
+        const card =
+            document.createElement("div");
 
-        card.className = "player-card";
+        card.className =
+            "player-card";
 
-        card.style.left = x + "%";
-        card.style.top = y + "%";
+        card.style.left =
+            x + "%";
+
+        card.style.top =
+            y + "%";
 
         card.innerHTML = `
             <div class="position-title">${position}</div>
