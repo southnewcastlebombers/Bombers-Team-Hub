@@ -1,11 +1,154 @@
-<div class="version-panel">
+<!DOCTYPE html>
+<html lang="en">
 
-    <label>
-        Last Updated
-    </label>
+<head>
 
-    <div id="lastUpdated">
-        Loading...
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>
+South Newcastle Bombers AFC
+</title>
+
+<link rel="stylesheet"
+      href="style.css">
+
+</head>
+
+<body>
+
+<header class="header">
+
+    <img
+        src="South Newcastle Bombers Logo.png"
+        class="logo"
+        alt="Bombers Logo">
+
+    <div class="header-text">
+
+        <h1>
+            South Newcastle Bombers AFC
+        </h1>
+
+        <p>
+            Depth Chart Portal
+        </p>
+
     </div>
 
-</div>
+    <img
+        src="South Newcastle Bombers Logo.png"
+        class="logo"
+        alt="Bombers Logo">
+
+</header>
+
+<main>
+
+    <div class="version-panel">
+
+        <label>
+            Last Updated
+        </label>
+
+        <div id="lastUpdated">
+            Loading...
+        </div>
+
+    </div>
+
+    <section>
+
+        <h2>OFFENCE</h2>
+
+        <div class="menu-grid">
+
+            <button onclick="loadFormation('11 Personnel')">
+                11 Personnel
+            </button>
+
+            <button onclick="loadFormation('12 Personnel')">
+                12 Personnel
+            </button>
+
+            <button onclick="loadFormation('21 Personnel')">
+                21 Personnel
+            </button>
+
+            <button onclick="loadFormation('22 Personnel')">
+                22 Personnel
+            </button>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>DEFENCE</h2>
+
+        <div class="menu-grid">
+
+            <button onclick="loadFormation('2-3')">
+                2-3
+            </button>
+
+            <button onclick="loadFormation('2-4')">
+                2-4
+            </button>
+
+            <button onclick="loadFormation('3-2')">
+                3-2
+            </button>
+
+            <button onclick="loadFormation('3-3')">
+                3-3
+            </button>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>SPECIAL TEAMS</h2>
+
+        <div class="menu-grid">
+
+            <button onclick="loadFormation('Kickoff')">
+                Kickoff
+            </button>
+
+            <button onclick="loadFormation('Kick Return')">
+                Kick Return
+            </button>
+
+            <button onclick="loadFormation('Punt')">
+                Punt
+            </button>
+
+            <button onclick="loadFormation('Punt Return')">
+                Punt Return
+            </button>
+
+        </div>
+
+    </section>
+
+    <div id="formationContainer">
+
+        <h2 class="formation-title">
+            Select a Formation
+        </h2>
+
+    </div>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+
+</html>
