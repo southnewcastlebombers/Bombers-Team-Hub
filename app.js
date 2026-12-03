@@ -1,13 +1,10 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbwmlsH0I-xkY-6d_tKV3WFhsXzlOKX9pLnAjYIbEW2nBdNe3ezOhUqEOHYyeivpqbrI/exec";
+const API_URL = "YOUR_APPS_SCRIPT_EXEC_URL";
 
 let bombersData = {};
 
 async function fetchData() {
-
     const response = await fetch(API_URL);
-
     bombersData = await response.json();
-
 }
 
 async function loadFormation(name) {
@@ -16,13 +13,10 @@ async function loadFormation(name) {
         await fetchData();
     }
 
-    const formation =
-        bombersData.formations[name];
+    const formation = bombersData.formations[name];
 
     if (!formation) {
-
         alert("Formation not found");
-
         return;
     }
 
@@ -40,18 +34,14 @@ async function loadFormation(name) {
     formation.slice(1).forEach(row => {
 
         const position = row[0];
-
-        const first = row[3];
-
-        const second = row[4];
-
-        const third = row[5];
+        const first = row[1];
+        const second = row[2];
+        const third = row[3];
 
         const card =
             document.createElement("div");
 
-        card.className =
-            "depth-card";
+        card.className = "depth-card";
 
         card.innerHTML = `
             <div class="depth-position">
@@ -59,22 +49,23 @@ async function loadFormation(name) {
             </div>
 
             <div class="starter">
+                <strong>Starter</strong><br>
                 ${first || "-"}
             </div>
 
             <div class="second">
+                <strong>2nd String</strong><br>
                 ${second || "-"}
             </div>
 
             <div class="third">
+                <strong>3rd String</strong><br>
                 ${third || "-"}
             </div>
         `;
 
         container.appendChild(card);
-
     });
-
 }
 
 window.loadFormation = loadFormation;
