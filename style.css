@@ -1,16 +1,20 @@
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
-    font-family:Arial,sans-serif;
     background:#f4f7fb;
+    font-family:Arial,sans-serif;
 }
 
 .header{
     background:#0080C6;
     color:white;
-    padding:15px;
     display:flex;
-    align-items:center;
     justify-content:space-between;
+    align-items:center;
+    padding:15px;
 }
 
 .logo{
@@ -19,65 +23,90 @@ body{
     object-fit:contain;
 }
 
+.header-text{
+    text-align:center;
+    flex:1;
+}
+
+.header-text h1{
+    margin:0;
+    font-size:24px;
+}
+
+.header-text p{
+    margin:4px 0 0;
+}
+
 main{
     padding:15px;
 }
 
-.version-box{
-    background:white;
-    padding:15px;
-    border-radius:10px;
-    margin-bottom:15px;
-}
-
+.version-panel,
 section{
     background:white;
     padding:15px;
-    border-radius:10px;
     margin-bottom:15px;
+    border-radius:10px;
 }
 
-.grid{
+.version-panel label{
+    display:block;
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+.version-panel select{
+    width:100%;
+    padding:10px;
+}
+
+h2{
+    color:#0080C6;
+    margin-top:0;
+}
+
+.menu-grid{
     display:grid;
     grid-template-columns:1fr 1fr;
     gap:10px;
 }
 
-button{
+.menu-grid button{
     background:#0080C6;
     color:white;
     border:none;
-    padding:15px;
     border-radius:8px;
-    cursor:pointer;
+    padding:15px;
     font-weight:bold;
+    cursor:pointer;
 }
 
 #formationContainer{
     position:relative;
     background:white;
-    min-height:700px;
+    min-height:800px;
     border-radius:10px;
-    padding:10px;
+    padding:20px;
 }
 
 .player-card{
     position:absolute;
-    width:120px;
+    width:130px;
     border:2px solid #0080C6;
-    border-radius:10px;
+    border-radius:8px;
     background:white;
+    overflow:hidden;
 }
 
 .position-title{
     background:#0080C6;
     color:white;
-    padding:5px;
     text-align:center;
+    padding:5px;
     font-weight:bold;
 }
 
 .player{
-    padding:4px 8px;
-    border-top:1px solid #eee;
+    padding:5px 8px;
+    border-top:1px solid #e5e5e5;
 }
