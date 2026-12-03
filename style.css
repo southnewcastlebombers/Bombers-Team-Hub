@@ -23,7 +23,6 @@ body{
     width:50px;
     height:50px;
     object-fit:contain;
-    flex-shrink:0;
 }
 
 .header-text{
@@ -33,17 +32,16 @@ body{
 
 .header-text h1{
     font-size:18px;
-    margin:0;
     line-height:1.1;
 }
 
 .header-text p{
-    margin-top:3px;
     font-size:11px;
+    margin-top:3px;
 }
 
 main{
-    padding:10px;
+    padding:12px;
 }
 
 .version-panel,
@@ -57,21 +55,20 @@ section{
 
 .version-panel label{
     display:block;
-    font-weight:bold;
     margin-bottom:8px;
+    font-weight:bold;
 }
 
 .version-panel select{
     width:100%;
     padding:10px;
     border-radius:8px;
-    border:1px solid #d0d0d0;
+    border:1px solid #ccc;
 }
 
 h2{
     color:#0080C6;
     margin-bottom:10px;
-    font-size:16px;
 }
 
 .menu-grid{
@@ -86,37 +83,83 @@ h2{
     border:none;
     border-radius:10px;
     padding:14px;
-    font-size:14px;
     font-weight:bold;
     cursor:pointer;
 }
 
 #formationContainer{
-    position:relative;
     background:white;
     border-radius:12px;
-    min-height:1100px;
-    padding:10px;
-    overflow:hidden;
+    padding:15px;
+    min-height:300px;
     box-shadow:0 2px 6px rgba(0,0,0,.08);
 }
 
-/* FORMATION CARDS */
+/* FORMATION TITLE */
 
-.player-card{
-    position:absolute;
-    width:68px;
-    border:2px solid #0080C6;
-    background:white;
-    border-radius:8px;
-    overflow:hidden;
-
-    transform:translate(-50%,-50%);
+.formation-title{
+    color:#0080C6;
+    text-align:center;
+    font-size:22px;
+    margin-bottom:15px;
 }
 
-.position-title{
+/* POSITION CARD */
+
+.depth-card{
+    border:2px solid #0080C6;
+    border-radius:10px;
+    margin-bottom:12px;
+    overflow:hidden;
+}
+
+.depth-position{
     background:#0080C6;
     color:white;
-    font-size:10px;
+    text-align:center;
     font-weight:bold;
-  
+    padding:10px;
+    font-size:16px;
+}
+
+/* STRINGS */
+
+.starter{
+    padding:10px;
+    background:#E8F4FF;
+    font-weight:bold;
+}
+
+.second{
+    padding:10px;
+    background:#FFF7CC;
+}
+
+.third{
+    padding:10px;
+    background:#FFE5E5;
+}
+
+/* DESKTOP */
+
+@media(min-width:768px){
+
+    .logo{
+        width:70px;
+        height:70px;
+    }
+
+    .header-text h1{
+        font-size:24px;
+    }
+
+    #formationContainer{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:12px;
+    }
+
+    .formation-title{
+        grid-column:1 / -1;
+    }
+}
