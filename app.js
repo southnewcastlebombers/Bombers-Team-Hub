@@ -36,6 +36,24 @@ const FORMATION_GROUPS = {
   ]
 };
 
+const UNIT_LABELS = {
+  offence: 'Offence',
+  defence: 'Defence',
+  specialTeams: 'Special Teams'
+};
+
+const STRING_LABELS = [
+  '1st String',
+  '2nd String',
+  '3rd String'
+];
+
+const STRING_CLASSES = [
+  'first-string',
+  'second-string',
+  'third-string'
+];
+
 /* STATISTICS CONFIGURATION */
 
 const STATS_LABELS = {
@@ -279,6 +297,7 @@ async function loadTeamData() {
     renderHome();
     renderSchedule();
     renderDepthChart();
+    renderDepthSearch();
     renderRoster();
     renderStatistics();
 
@@ -339,7 +358,8 @@ async function loadTeamData() {
         'schedule-content',
         'depth-chart-content',
         'roster-content',
-        'stats-content'
+        'stats-content',
+        'depth-search-content'
       ].forEach(id => {
 
         byId(id).innerHTML = emptyState(
@@ -706,9 +726,9 @@ function selectButtons(selector, key, value) {
 
 function selectUnit(unit) {
 
-  if (!Object.hasOwn(FORMATION_GROUPS, unit)) {
-    return;
-  }
+  if (!Object.prototype.hasOwnProperty.call(
+    FORMATION_GROUPS, unit
+  )) return;
 
   activeUnit = unit;
 
@@ -793,23 +813,13 @@ function renderDepthChart() {
 
           </div>
 
-          ${[
-            '1st String',
-            '2nd String',
-            '3rd String'
-          ].map((h, i) => {
+          ${STRING_LABELS.map((h, i) => {
 
             const v = getCell(headers, row, h);
 
-            const colour = [
-              'first-string',
-              'second-string',
-              'third-string'
-            ][i];
-
             return `
 
-              <div class="string-row ${colour}">
+              <div class="string-row ${STRING_CLASSES[i]}">
 
                 <span class="string-label">
                   ${h}
@@ -843,10 +853,18 @@ function getRosterPlayers() {
 
   return rows.map(row => ({
 
+    first: String(
+      getCell(headers, row, 'First Name')
+    ).trim(),
+
+    last: String(
+      getCell(headers, row, 'Last Name')
+    ).trim(),
+
     name: [
       getCell(headers, row, 'First Name'),
       getCell(headers, row, 'Last Name')
-    ].filter(hasValue).join(' '),
+    ].filter(hasValue).join(' ').trim(),
 
     jersey: getCell(
       headers, row, 'Jersey'
@@ -879,6 +897,330 @@ function getRosterPlayers() {
         ) || a.name.localeCompare(b.name)
 
   );
+
+}
+
+/* =========================================
+   DEPTH CHART PLAYER SEARCH
+   ========================================= */
+
+/* Create full-name and abbreviated-name aliases */
+
+function playerAliases(player) {
+
+  const aliases = [player.name];
+
+  if (player.first && player.last) {
+
+    aliases.push(
+      player.first.charAt(0) + '. ' + player.last
+    );
+
+  }
+
+  return aliases
+    .map(normalise)
+    .filter(Boolean);
+
+}
+
+/* Find roster players matching a search */
+
+function findMatchingPlayers(query) {
+
+  const search = normalise(query);
+
+  const jerseyQuery = String(query)
+    .trim()
+    .replace(/^#\s*/, '');
+
+  const isJersey = /^\d+$/.test(jerseyQuery);
+
+  if (!search) return [];
+
+  return getRosterPlayers().filter(player => {
+
+    if (isJersey) {
+
+      const jersey = String(player.jersey)
+        .trim()
+        .replace(/^#\s*/, '');
+
+      return hasValue(jersey) &&
+        /^\d+$/.test(jersey) &&
+        Number(jersey) === Number(jerseyQuery);
+
+    }
+
+    return playerAliases(player).some(alias =>
+      alias.includes(search)
+    );
+
+  });
+
+}
+
+/* Search every formation and every string */
+
+function getPlayerAssignments(query) {
+
+  const search = normalise(query);
+
+  if (!search) return [];
+
+  const matchingPlayers =
+    findMatchingPlayers(query);
+
+  const isJersey =
+    /^#?\s*\d+$/.test(String(query).trim());
+
+  const matches = [];
+
+  Object.entries(FORMATION_GROUPS)
+    .forEach(([unit, formations]) => {
+
+      formations.forEach(formation => {
+
+        const { headers, rows } =
+          readTable(getFormationData(formation));
+
+        rows.forEach(row => {
+
+          const position =
+            getCell(headers, row, 'Position');
+
+          if (!hasValue(position)) return;
+
+          STRING_LABELS.forEach((label, index) => {
+
+            const player =
+              getCell(headers, row, label);
+
+            if (!hasValue(player)) return;
+
+            const assignedName =
+              normalise(player);
+
+            if (!assignedName) return;
+
+            const linkedPlayers =
+              matchingPlayers.filter(p =>
+                playerAliases(p).includes(
+                  assignedName
+                )
+              );
+
+            const directMatch = !isJersey &&
+              assignedName.includes(search);
+
+            if (
+              !directMatch &&
+              linkedPlayers.length === 0
+            ) return;
+
+            const matchedPlayer =
+              linkedPlayers.length === 1
+                ? linkedPlayers[0]
+                : null;
+
+            matches.push({
+
+              unit: unit,
+
+              formation: formation,
+
+              position: position,
+
+              player: matchedPlayer
+                ? matchedPlayer.name
+                : player,
+
+              string: label,
+
+              stringClass:
+                STRING_CLASSES[index]
+
+            });
+
+          });
+
+        });
+
+      });
+
+    });
+
+  return matches;
+
+}
+
+/* Render search results by unit */
+
+function renderDepthSearch() {
+
+  const query =
+    byId('depth-search').value.trim();
+
+  const searching = query.length > 0;
+
+  byId('formation-browser').hidden =
+    searching;
+
+  byId('depth-search-results').hidden =
+    !searching;
+
+  if (!searching) {
+
+    byId('depth-search-content').innerHTML = '';
+    byId('depth-search-count').textContent = '';
+
+    return;
+
+  }
+
+  if (!teamData) {
+
+    byId('depth-search-count').textContent = '';
+
+    byId('depth-search-content').innerHTML =
+      emptyState(
+        'Team data is not available yet. Select Refresh if needed.'
+      );
+
+    return;
+
+  }
+
+  if (!normalise(query)) {
+
+    byId('depth-search-count').textContent = '';
+
+    byId('depth-search-content').innerHTML =
+      emptyState(
+        'Enter a player name or jersey number.'
+      );
+
+    return;
+
+  }
+
+  const assignments =
+    getPlayerAssignments(query);
+
+  byId('depth-search-count').textContent =
+    assignments.length +
+    (
+      assignments.length === 1
+        ? ' assignment found'
+        : ' assignments found'
+    ) +
+    ' across ' +
+    new Set(
+      assignments.map(a => a.formation)
+    ).size +
+    ' formations';
+
+  if (!assignments.length) {
+
+    byId('depth-search-content').innerHTML =
+      emptyState(
+        'No assignments found. Try your surname, abbreviated name or jersey number.'
+      );
+
+    return;
+
+  }
+
+  byId('depth-search-content').innerHTML =
+    Object.keys(FORMATION_GROUPS)
+      .map(unit => {
+
+        const results = assignments.filter(
+          a => a.unit === unit
+        );
+
+        if (!results.length) return '';
+
+        return `
+
+          <div class="assignment-group">
+
+            <h4 class="assignment-group-heading">
+              ${UNIT_LABELS[unit]}
+            </h4>
+
+            ${results.map(a => `
+
+              <div class="assignment-row">
+
+                <div class="assignment-info">
+
+                  <div class="assignment-formation">
+                    ${escapeHTML(
+                      formationLabel(a.formation)
+                    )}
+                  </div>
+
+                  <div class="assignment-player">
+                    ${escapeHTML(a.player)}
+                  </div>
+
+                  <div class="assignment-position">
+                    Position: ${displayValue(a.position)}
+                  </div>
+
+                  <button
+                    type="button"
+                    class="assignment-open"
+                    data-open-unit="${escapeHTML(a.unit)}"
+                    data-open-formation="${escapeHTML(a.formation)}">
+
+                    View formation &rarr;
+
+                  </button>
+
+                </div>
+
+                <span class="assignment-string ${a.stringClass}">
+                  ${a.string}
+                </span>
+
+              </div>
+
+            `).join('')}
+
+          </div>
+
+        `;
+
+      }).join('');
+
+}
+
+/* Clear player search */
+
+function clearDepthSearch() {
+
+  byId('depth-search').value = '';
+
+  renderDepthSearch();
+
+}
+
+/* Open a formation from search results */
+
+function openAssignment(unit, formation) {
+
+  clearDepthSearch();
+
+  selectUnit(unit);
+
+  selectFormation(formation);
+
+  byId('formation-title').scrollIntoView({
+    behavior: 'auto',
+    block: 'center'
+  });
 
 }
 
@@ -984,7 +1326,9 @@ function renderRoster() {
             <div class="jersey-number">
 
               ${hasValue(p.jersey)
-                ? '#' + escapeHTML(p.jersey)
+                ? '#' + escapeHTML(
+                    String(p.jersey).replace(/^#/, '')
+                  )
                 : '—'}
 
             </div>
@@ -1038,9 +1382,9 @@ function renderRoster() {
 
 function selectStatistics(category) {
 
-  if (!Object.hasOwn(STATS_LABELS, category)) {
-    return;
-  }
+  if (!Object.prototype.hasOwnProperty.call(
+    STATS_LABELS, category
+  )) return;
 
   activeStats = category;
   sortColumn = -1;
@@ -1239,7 +1583,7 @@ function renderStatistics() {
 function initialiseApp() {
 
   console.log(
-    'Bombers Team Hub — roster status update'
+    'Bombers Team Hub — player search and sponsor update'
   );
 
   showPage();
@@ -1254,6 +1598,17 @@ function initialiseApp() {
     const b = event.target.closest('button');
 
     if (!b) return;
+
+    if (b.dataset.openFormation) {
+
+      openAssignment(
+        b.dataset.openUnit,
+        b.dataset.openFormation
+      );
+
+      return;
+
+    }
 
     if (b.dataset.page) {
 
@@ -1299,6 +1654,29 @@ function initialiseApp() {
   byId('stats-search').addEventListener(
     'input',
     renderStatistics
+  );
+
+  /* New depth chart search events */
+
+  byId('depth-search').addEventListener(
+    'input',
+    renderDepthSearch
+  );
+
+  byId('clear-depth-search').addEventListener(
+    'click',
+    clearDepthSearch
+  );
+
+  byId('depth-search').addEventListener(
+    'keydown',
+    event => {
+
+      if (event.key === 'Escape') {
+        clearDepthSearch();
+      }
+
+    }
   );
 
   renderFormationButtons();
