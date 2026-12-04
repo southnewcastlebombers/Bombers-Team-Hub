@@ -1,8 +1,6 @@
 
-/* =========================================
-   SOUTH NEWCASTLE BOMBERS AFC
-   OFFICIAL TEAM HUB STYLESHEET
-   ========================================= */
+/* SOUTH NEWCASTLE BOMBERS AFC
+   OFFICIAL TEAM HUB STYLESHEET */
 
 :root {
   --blue: #0080C6;
@@ -12,20 +10,13 @@
   --text: #202C38;
   --muted: #64748B;
   --border: #DCE4EC;
-
   --first-string: #E6F3FF;
   --second-string: #FFF4CC;
   --third-string: #FFE8E8;
-
-  --green: #16834B;
-  --red: #B91C1C;
-
-  --radius: 12px;
-  --shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+  --shadow: 0 3px 12px rgba(0,0,0,.07);
 }
 
-
-/* GLOBAL STYLES */
+/* GLOBAL */
 
 * {
   box-sizing: border-box;
@@ -47,9 +38,7 @@ body {
   line-height: 1.5;
 }
 
-button,
-input,
-select {
+button, input, select {
   font: inherit;
 }
 
@@ -71,23 +60,19 @@ select:focus-visible {
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: .6;
   cursor: wait;
 }
 
-h1,
-h2,
-h3,
-p {
+h1, h2, h3, p {
   margin-top: 0;
 }
-
 
 /* CLUB HEADER */
 
 .club-header {
   background: var(--blue);
-  color: var(--white);
+  color: white;
   padding: 28px 20px;
   border-bottom: 4px solid var(--silver);
 }
@@ -108,7 +93,7 @@ p {
 }
 
 .club-brand h1 {
-  font-size: clamp(22px, 4vw, 34px);
+  font-size: clamp(22px,4vw,34px);
   line-height: 1.2;
   margin: 0 0 5px;
   font-weight: 800;
@@ -126,19 +111,18 @@ p {
   font-size: 11px;
   letter-spacing: 1.5px;
   font-weight: bold;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: #ffffff26;
+  border: 1px solid #ffffff80;
   padding: 5px 12px;
   border-radius: 20px;
 }
 
-
-/* MAIN NAVIGATION */
+/* NAVIGATION */
 
 .main-nav {
   display: flex;
   justify-content: center;
-  background: var(--white);
+  background: white;
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow);
   position: sticky;
@@ -150,7 +134,9 @@ p {
   display: block;
   text-align: center;
   padding: 16px 24px;
+  border: 0;
   border-bottom: 3px solid transparent;
+  background: white;
   color: var(--muted);
   font-weight: 700;
   font-size: 14px;
@@ -167,7 +153,6 @@ p {
   border-bottom-color: var(--blue);
 }
 
-
 /* MAIN CONTENT */
 
 .container {
@@ -177,19 +162,12 @@ p {
   min-height: 65vh;
 }
 
-
-/* PAGE NAVIGATION
-   CSS fallback allows navigation even if JS fails */
-
 .page {
   display: none;
   scroll-margin-top: 85px;
 }
 
-#home {
-  display: block;
-}
-
+#home,
 .page:target {
   display: block;
 }
@@ -198,17 +176,13 @@ p {
   display: none;
 }
 
-
-/* JS-controlled navigation */
-
-body.js-ready .page {
+body.js-ready .container .page {
   display: none;
 }
 
-body.js-ready .page.active {
+body.js-ready .container .page.active {
   display: block;
 }
-
 
 .page-heading {
   margin: 18px 0 24px;
@@ -226,7 +200,6 @@ body.js-ready .page.active {
   margin: 0;
 }
 
-
 /* CONNECTION STATUS */
 
 .connection-bar {
@@ -235,7 +208,7 @@ body.js-ready .page.active {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  background: var(--white);
+  background: white;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 12px;
@@ -257,7 +230,7 @@ body.js-ready .page.active {
 }
 
 .status-dot.connected {
-  background: var(--green);
+  background: #16834B;
 }
 
 .status-dot.loading {
@@ -269,13 +242,13 @@ body.js-ready .page.active {
 }
 
 .status-dot.error {
-  background: var(--red);
+  background: #B91C1C;
 }
 
 .refresh-button {
   border: 1px solid var(--blue);
   border-radius: 6px;
-  background: var(--white);
+  background: white;
   color: var(--blue);
   font-weight: bold;
   font-size: 12px;
@@ -289,20 +262,19 @@ body.js-ready .page.active {
 .error-message {
   background: #FFF1F2;
   border: 1px solid #FECACA;
-  color: var(--red);
+  color: #B91C1C;
   border-radius: 8px;
   padding: 14px;
   margin-top: 12px;
   font-size: 14px;
 }
 
-
-/* NEXT GAME BANNER */
+/* NEXT GAME */
 
 .next-game-card {
   background: var(--blue);
-  color: var(--white);
-  border-radius: var(--radius);
+  color: white;
+  border-radius: 12px;
   padding: 25px;
   margin-bottom: 24px;
   box-shadow: var(--shadow);
@@ -313,7 +285,6 @@ body.js-ready .page.active {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 2px;
-  color: var(--white);
   margin-bottom: 10px;
 }
 
@@ -323,20 +294,20 @@ body.js-ready .page.active {
 }
 
 .next-game-card p {
-  color: var(--white);
+  color: white;
   margin-bottom: 8px;
 }
 
 .next-game-details {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 12px;
   margin-top: 20px;
 }
 
 .next-game-detail {
   padding: 12px;
-  background: rgba(255, 255, 255, 0.15);
+  background: #ffffff26;
   border-radius: 8px;
   overflow-wrap: anywhere;
 }
@@ -344,7 +315,6 @@ body.js-ready .page.active {
 .next-game-detail span {
   display: block;
   font-size: 11px;
-  color: var(--white);
   margin-bottom: 5px;
 }
 
@@ -352,12 +322,11 @@ body.js-ready .page.active {
   font-size: 15px;
 }
 
-
-/* DASHBOARD CARDS */
+/* DASHBOARD */
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 18px;
   margin-bottom: 24px;
 }
@@ -365,19 +334,19 @@ body.js-ready .page.active {
 .dashboard-card {
   display: block;
   text-align: left;
-  background: var(--white);
+  background: white;
   border: 1px solid var(--border);
   border-top: 4px solid var(--blue);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 22px;
   box-shadow: var(--shadow);
   color: var(--text);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform .15s, box-shadow .15s;
 }
 
 .dashboard-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 7px 20px rgba(0, 128, 198, 0.12);
+  box-shadow: 0 7px 20px #0080c61f;
 }
 
 .card-icon {
@@ -412,13 +381,12 @@ body.js-ready .page.active {
   color: var(--blue);
 }
 
-
 /* SEASON OVERVIEW */
 
 .section-card {
-  background: var(--white);
+  background: white;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 22px;
   box-shadow: var(--shadow);
 }
@@ -430,7 +398,7 @@ body.js-ready .page.active {
 
 .overview-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 12px;
 }
 
@@ -452,20 +420,19 @@ body.js-ready .page.active {
   font-size: 12px;
 }
 
-
 /* SCHEDULE */
 
 .schedule-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2,minmax(0,1fr));
   gap: 16px;
 }
 
 .schedule-card {
-  background: var(--white);
+  background: white;
   border: 1px solid var(--border);
   border-left: 4px solid var(--blue);
-  border-radius: var(--radius);
+  border-radius: 12px;
   box-shadow: var(--shadow);
   padding: 20px;
 }
@@ -537,8 +504,7 @@ body.js-ready .page.active {
   color: var(--blue);
 }
 
-
-/* FORMATION AND STATISTICS SELECTORS */
+/* FORMATION AND STATISTICS BUTTONS */
 
 .control-label {
   font-size: 12px;
@@ -557,7 +523,7 @@ body.js-ready .page.active {
 }
 
 .selector-button {
-  background: var(--white);
+  background: white;
   color: var(--blue);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -574,7 +540,7 @@ body.js-ready .page.active {
 
 .selector-button.active {
   background: var(--blue);
-  color: var(--white);
+  color: white;
   border-color: var(--blue);
 }
 
@@ -584,8 +550,7 @@ body.js-ready .page.active {
   margin: 24px 0 16px;
 }
 
-
-/* DEPTH CHART LEGEND */
+/* DEPTH CHART */
 
 .depth-legend {
   display: flex;
@@ -606,21 +571,18 @@ body.js-ready .page.active {
   display: inline-block;
   width: 13px;
   height: 13px;
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  border: 1px solid #0000001f;
   border-radius: 3px;
 }
 
-
-/* DEPTH CHART CARDS */
-
 .depth-chart-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 14px;
 }
 
 .position-card {
-  background: var(--white);
+  background: white;
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
@@ -629,20 +591,20 @@ body.js-ready .page.active {
 
 .position-heading {
   background: var(--blue);
-  color: var(--white);
+  color: white;
   padding: 10px 15px;
   font-size: 17px;
   font-weight: bold;
-  letter-spacing: 0.5px;
+  letter-spacing: .5px;
 }
 
 .string-row {
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid #0000000f;
 }
 
 .string-row:last-child {
-  border-bottom: none;
+  border-bottom: 0;
 }
 
 .first-string {
@@ -662,7 +624,7 @@ body.js-ready .page.active {
   font-size: 10px;
   font-weight: bold;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: .8px;
   color: #526172;
   margin-bottom: 3px;
 }
@@ -680,7 +642,6 @@ body.js-ready .page.active {
   font-weight: normal;
 }
 
-
 /* SEARCH AND FILTERS */
 
 .filter-bar {
@@ -696,7 +657,7 @@ body.js-ready .page.active {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 11px 14px;
-  background: var(--white);
+  background: white;
   color: var(--text);
   font-size: 14px;
 }
@@ -716,19 +677,18 @@ body.js-ready .page.active {
   color: var(--muted);
 }
 
-
 /* ROSTER */
 
 .roster-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3,minmax(0,1fr));
   gap: 15px;
 }
 
 .roster-card {
-  background: var(--white);
+  background: white;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 18px;
   box-shadow: var(--shadow);
 }
@@ -748,7 +708,7 @@ body.js-ready .page.active {
   justify-content: center;
   align-items: center;
   background: var(--blue);
-  color: var(--white);
+  color: white;
   font-size: 23px;
   font-weight: bold;
   border-radius: 8px;
@@ -778,31 +738,52 @@ body.js-ready .page.active {
   border-radius: 5px;
 }
 
+/* ROSTER STATUS BADGES */
+
 .player-status {
   display: inline-block;
   margin-top: 10px;
-  background: #EDF2F7;
-  color: #475569;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
-  padding: 5px 10px;
+  padding: 6px 12px;
   border-radius: 20px;
+  background: #F1F5F9;
+  color: #475569;
+  border: 1px solid #CBD5E1;
 }
+
+/* ACTIVE - GREEN */
 
 .player-status.active {
   background: #DCFCE7;
   color: #166534;
+  border-color: #86EFAC;
 }
 
+/* INJURED - RED */
+
+.player-status.injured {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border-color: #FCA5A5;
+}
+
+/* UNAVAILABLE - YELLOW */
+
+.player-status.unavailable {
+  background: #FEF3C7;
+  color: #A16207;
+  border-color: #FCD34D;
+}
 
 /* STATISTICS TABLE */
 
 .table-wrapper {
   width: 100%;
   overflow-x: auto;
-  background: var(--white);
+  background: white;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   box-shadow: var(--shadow);
   -webkit-overflow-scrolling: touch;
 }
@@ -817,7 +798,7 @@ body.js-ready .page.active {
   padding: 0;
   text-align: left;
   background: var(--blue);
-  color: var(--white);
+  color: white;
   white-space: nowrap;
 }
 
@@ -827,7 +808,7 @@ body.js-ready .page.active {
   text-align: left;
   border: 0;
   background: transparent;
-  color: var(--white);
+  color: white;
   padding: 14px 16px;
   font-size: 13px;
   font-weight: bold;
@@ -835,7 +816,7 @@ body.js-ready .page.active {
 }
 
 .sort-button:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: #ffffff26;
 }
 
 .stats-table td {
@@ -861,46 +842,43 @@ body.js-ready .page.active {
   border-bottom: 0;
 }
 
-
 /* EMPTY STATES */
 
 .empty-state {
-  grid-column: 1 / -1;
-  background: var(--white);
+  grid-column: 1/-1;
+  background: white;
   border: 1px dashed var(--border);
-  border-radius: var(--radius);
+  border-radius: 12px;
   padding: 35px 20px;
   text-align: center;
   color: var(--muted);
   font-size: 14px;
 }
 
-
 /* FOOTER */
 
 .site-footer {
   background: var(--blue);
-  color: var(--white);
+  color: white;
   text-align: center;
   padding: 26px 15px;
   font-size: 13px;
 }
 
 .site-footer strong {
-  color: var(--white);
+  color: white;
   font-size: 15px;
 }
 
 .site-footer p {
-  color: var(--white);
+  color: white;
   margin: 6px 0;
 }
 
 .footer-note {
-  color: var(--white);
+  color: white;
   font-size: 11px;
 }
-
 
 /* TABLET RESPONSIVENESS */
 
@@ -908,7 +886,7 @@ body.js-ready .page.active {
 
   .depth-chart-grid,
   .roster-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .nav-button {
@@ -916,7 +894,6 @@ body.js-ready .page.active {
   }
 
 }
-
 
 /* MOBILE RESPONSIVENESS */
 
@@ -996,11 +973,11 @@ body.js-ready .page.active {
   }
 
   .next-game-details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 
   .next-game-detail:first-child {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
   }
 
   .schedule-grid,
@@ -1009,7 +986,7 @@ body.js-ready .page.active {
   }
 
   .depth-chart-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 9px;
   }
 
