@@ -1,28 +1,15 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0080C6">
-
-  <meta name="description"
-        content="South Newcastle Bombers AFC Team Hub">
 
   <title>South Newcastle Bombers | Team Hub</title>
 
-  <link rel="icon"
-        href="South%20Newcastle%20Bombers%20Logo.png">
-
-  <link rel="stylesheet" href="style.css">
-
-  <script src="app.js" defer></script>
-
+  <link rel="icon" href="South%20Newcastle%20Bombers%20Logo.png">
+  <link rel="stylesheet" href="./style.css?v=2027.3">
 </head>
 
 <body>
@@ -30,7 +17,6 @@
   <!-- CLUB HEADER -->
 
   <header class="club-header">
-
     <div class="header-inner">
 
       <img
@@ -39,505 +25,314 @@
         class="club-logo">
 
       <div class="club-brand">
-
         <h1>South Newcastle Bombers</h1>
-
-        <p>
-          AMERICAN FOOTBALL CLUB
-        </p>
-
-        <span id="season-label" class="season-label">
+        <p>AMERICAN FOOTBALL CLUB</p>
+        <span class="season-label" id="season-label">
           2027 TEAM HUB
         </span>
-
       </div>
 
     </div>
-
   </header>
-
 
   <!-- MAIN NAVIGATION -->
 
   <nav class="main-nav" aria-label="Main navigation">
-
-    <button class="nav-button active"
-            data-page="home">
-      Home
-    </button>
-
-    <button class="nav-button"
-            data-page="schedule">
-      Schedule
-    </button>
-
-    <button class="nav-button"
-            data-page="depth-chart">
-      Depth Chart
-    </button>
-
-    <button class="nav-button"
-            data-page="roster">
-      Roster
-    </button>
-
-    <button class="nav-button"
-            data-page="statistics">
-      Statistics
-    </button>
-
+    <a href="#home" class="nav-button active">Home</a>
+    <a href="#schedule" class="nav-button">Schedule</a>
+    <a href="#depth-chart" class="nav-button">Depth Chart</a>
+    <a href="#roster" class="nav-button">Roster</a>
+    <a href="#statistics" class="nav-button">Statistics</a>
   </nav>
-
-
-  <!-- MAIN CONTENT -->
 
   <main class="container">
 
-    <!-- DATA CONNECTION STATUS -->
+    <!-- CONNECTION STATUS -->
 
     <div class="connection-bar">
-
       <div class="connection-info">
-
-        <span id="connection-dot"
-              class="status-dot loading">
-        </span>
-
-        <span id="connection-status"
-              role="status">
+        <span id="connection-dot" class="status-dot loading"></span>
+        <span id="connection-status" role="status">
           Loading team data...
         </span>
-
       </div>
 
-      <button id="refresh-button"
-              class="refresh-button">
+      <button type="button" id="refresh-button" class="refresh-button">
         Refresh
       </button>
-
     </div>
 
-    <div id="error-message"
-         class="error-message"
-         role="alert"
-         hidden>
-    </div>
+    <div id="error-message" class="error-message" role="alert" hidden></div>
 
+    <noscript>
+      <p class="error-message">
+        Please enable JavaScript to retrieve live team data.
+      </p>
+    </noscript>
 
     <!-- HOME PAGE -->
 
-    <section id="home" class="page active">
+    <section id="home" class="page">
 
       <div class="page-heading">
-
         <h2>Team Dashboard</h2>
-
         <p>Your central hub for everything Bombers.</p>
-
       </div>
-
-
-      <!-- NEXT GAME -->
 
       <div class="next-game-card">
-
-        <span class="eyebrow">
-          NEXT GAME
-        </span>
-
+        <span class="eyebrow">NEXT GAME</span>
         <div id="next-game">
-
           <p>Loading upcoming fixture...</p>
-
         </div>
-
       </div>
-
-
-      <!-- QUICK NAVIGATION -->
 
       <div class="dashboard-grid">
 
-        <button class="dashboard-card"
-                data-page="schedule">
-
+        <a href="#schedule" class="dashboard-card">
           <span class="card-icon">01</span>
-
           <h3>Schedule</h3>
-
           <p>Fixtures, game times, locations and results.</p>
+          <span class="card-link">View schedule &rarr;</span>
+        </a>
 
-          <span class="card-link">
-            View schedule &rarr;
-          </span>
-
-        </button>
-
-
-        <button class="dashboard-card"
-                data-page="depth-chart">
-
+        <a href="#depth-chart" class="dashboard-card">
           <span class="card-icon">02</span>
-
           <h3>Depth Chart</h3>
-
           <p>Offence, defence and special teams.</p>
+          <span class="card-link">View formations &rarr;</span>
+        </a>
 
-          <span class="card-link">
-            View formations &rarr;
-          </span>
-
-        </button>
-
-
-        <button class="dashboard-card"
-                data-page="roster">
-
+        <a href="#roster" class="dashboard-card">
           <span class="card-icon">03</span>
-
           <h3>Roster</h3>
-
           <p>Player directory, jerseys and positions.</p>
+          <span class="card-link">View roster &rarr;</span>
+        </a>
 
-          <span class="card-link">
-            View roster &rarr;
-          </span>
-
-        </button>
-
-
-        <button class="dashboard-card"
-                data-page="statistics">
-
+        <a href="#statistics" class="dashboard-card">
           <span class="card-icon">04</span>
-
           <h3>Statistics</h3>
-
-          <p>Individual player performance and season stats.</p>
-
-          <span class="card-link">
-            View statistics &rarr;
-          </span>
-
-        </button>
+          <p>Individual player performance and season statistics.</p>
+          <span class="card-link">View statistics &rarr;</span>
+        </a>
 
       </div>
 
-
-      <!-- TEAM OVERVIEW -->
-
       <div class="section-card">
-
         <h3>Season Overview</h3>
 
         <div class="overview-grid">
 
           <div class="overview-item">
-
-            <strong id="player-count">—</strong>
-
+            <strong id="player-count">&mdash;</strong>
             <span>Rostered Players</span>
-
           </div>
 
           <div class="overview-item">
-
-            <strong id="formation-count">—</strong>
-
+            <strong id="formation-count">&mdash;</strong>
             <span>Formations</span>
-
           </div>
 
           <div class="overview-item">
-
-            <strong id="fixture-count">—</strong>
-
+            <strong id="fixture-count">&mdash;</strong>
             <span>Scheduled Games</span>
-
           </div>
 
         </div>
-
       </div>
 
     </section>
-
 
     <!-- SCHEDULE PAGE -->
 
     <section id="schedule" class="page">
 
       <div class="page-heading">
-
         <h2>Season Schedule</h2>
-
         <p>Fixtures, game day information and results.</p>
-
       </div>
 
       <div id="schedule-content">
-
         <p class="empty-state">Loading schedule...</p>
-
       </div>
 
     </section>
-
 
     <!-- DEPTH CHART PAGE -->
 
     <section id="depth-chart" class="page">
 
       <div class="page-heading">
-
         <h2>Depth Chart</h2>
-
         <p>Select a unit and formation to view assignments.</p>
-
       </div>
 
+      <div class="control-label">Select Unit</div>
 
-      <!-- UNIT SELECTOR -->
+      <div class="selector-group" id="unit-buttons">
 
-      <div class="control-label">
-
-        Select Unit
-
-      </div>
-
-      <div id="unit-buttons" class="selector-group">
-
-        <button class="selector-button active"
-                data-unit="offence">
+        <button type="button" class="selector-button active"
+          data-unit="offence" aria-pressed="true">
           Offence
         </button>
 
-        <button class="selector-button"
-                data-unit="defence">
+        <button type="button" class="selector-button"
+          data-unit="defence" aria-pressed="false">
           Defence
         </button>
 
-        <button class="selector-button"
-                data-unit="specialTeams">
+        <button type="button" class="selector-button"
+          data-unit="specialTeams" aria-pressed="false">
           Special Teams
         </button>
 
       </div>
 
+      <div class="control-label">Select Formation</div>
 
-      <!-- FORMATION SELECTOR -->
-
-      <div class="control-label">
-
-        Select Formation
-
-      </div>
-
-      <div id="formation-buttons"
-           class="selector-group formation-buttons">
-      </div>
-
-
-      <!-- STRING LEGEND -->
+      <div id="formation-buttons" class="selector-group"></div>
 
       <div class="depth-legend">
 
-        <span class="legend-item">
-
-          <span class="legend-dot first-string"></span>
-
+        <span>
+          <i class="legend-dot first-string"></i>
           1st String
-
         </span>
 
-        <span class="legend-item">
-
-          <span class="legend-dot second-string"></span>
-
+        <span>
+          <i class="legend-dot second-string"></i>
           2nd String
-
         </span>
 
-        <span class="legend-item">
-
-          <span class="legend-dot third-string"></span>
-
+        <span>
+          <i class="legend-dot third-string"></i>
           3rd String
-
         </span>
 
       </div>
 
-
-      <!-- FORMATION CONTENT -->
-
-      <h3 id="formation-title"
-          class="formation-title">
+      <h3 id="formation-title" class="formation-title">
+        11 Personnel
       </h3>
 
-      <div id="depth-chart-content"
-           class="depth-chart-grid">
-
-        <p class="empty-state">
-          Loading formations...
-        </p>
-
+      <div id="depth-chart-content" class="depth-chart-grid">
+        <p class="empty-state">Loading formations...</p>
       </div>
 
     </section>
-
 
     <!-- ROSTER PAGE -->
 
     <section id="roster" class="page">
 
       <div class="page-heading">
-
         <h2>Team Roster</h2>
-
         <p>Players, jersey numbers and positions.</p>
-
       </div>
 
       <div class="filter-bar">
 
-        <input
-          type="search"
+        <input type="search"
           id="roster-search"
           class="search-input"
           placeholder="Search name, jersey or position..."
           aria-label="Search roster">
 
         <select id="position-filter"
-                class="filter-select"
-                aria-label="Filter by position">
+          class="filter-select"
+          aria-label="Filter by position">
 
-          <option value="">
-            All Positions
-          </option>
+          <option value="">All Positions</option>
 
         </select>
 
       </div>
 
-      <p id="roster-result-count"
-         class="result-count">
-      </p>
+      <p id="roster-result-count" class="result-count"></p>
 
-      <div id="roster-content"
-           class="roster-grid">
-
+      <div id="roster-content" class="roster-grid">
         <p class="empty-state">Loading roster...</p>
-
       </div>
 
     </section>
-
 
     <!-- STATISTICS PAGE -->
 
     <section id="statistics" class="page">
 
       <div class="page-heading">
-
         <h2>Player Statistics</h2>
-
         <p>Individual player performance for the season.</p>
-
       </div>
-
-
-      <!-- STATISTICS CATEGORY SELECTOR -->
 
       <div id="stats-buttons" class="selector-group">
 
-        <button class="selector-button active"
-                data-stats="statsPassing">
+        <button type="button" class="selector-button active"
+          data-stats="statsPassing" aria-pressed="true">
           Passing
         </button>
 
-        <button class="selector-button"
-                data-stats="statsRushing">
+        <button type="button" class="selector-button"
+          data-stats="statsRushing" aria-pressed="false">
           Rushing
         </button>
 
-        <button class="selector-button"
-                data-stats="statsReceiving">
+        <button type="button" class="selector-button"
+          data-stats="statsReceiving" aria-pressed="false">
           Receiving
         </button>
 
-        <button class="selector-button"
-                data-stats="statsDefensive">
+        <button type="button" class="selector-button"
+          data-stats="statsDefensive" aria-pressed="false">
           Defensive
         </button>
 
-        <button class="selector-button"
-                data-stats="statsSpecialTeams">
+        <button type="button" class="selector-button"
+          data-stats="statsSpecialTeams" aria-pressed="false">
           Special Teams
         </button>
 
       </div>
 
-
-      <!-- STATISTICS SEARCH -->
-
       <div class="filter-bar">
-
-        <input
-          type="search"
+        <input type="search"
           id="stats-search"
           class="search-input"
           placeholder="Search player..."
           aria-label="Search player statistics">
-
       </div>
 
-      <h3 id="stats-title"
-          class="formation-title">
-
+      <h3 id="stats-title" class="formation-title">
         Passing Statistics
-
       </h3>
 
       <p class="table-hint">
-
-        Select a column heading to sort the statistics.
-
+        Select a column heading to sort.
         Swipe across the table on mobile.
-
       </p>
 
       <div id="stats-content">
-
         <p class="empty-state">Loading statistics...</p>
-
       </div>
 
     </section>
 
   </main>
 
-
   <!-- FOOTER -->
 
   <footer class="site-footer">
-
-    <strong>
-      South Newcastle Bombers AFC
-    </strong>
-
+    <strong>South Newcastle Bombers AFC</strong>
     <p>Official Team Hub</p>
-
-    <p id="last-updated">
-      Last retrieved: —
-    </p>
-
+    <p id="last-updated">Last retrieved: &mdash;</p>
     <p class="footer-note">
       Team information is sourced from the club database.
     </p>
-
   </footer>
 
-</body>
+  <!-- LOAD JAVASCRIPT -->
 
+  <script src="./app.js?v=2027.3"></script>
+
+</body>
 </html>
