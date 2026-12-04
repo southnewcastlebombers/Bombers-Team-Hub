@@ -1,37 +1,31 @@
 
 /* =========================================
-   SOUTH NEWCASTLE BOMBERS
-   2027 TEAM HUB STYLESHEET
+   SOUTH NEWCASTLE BOMBERS AFC
+   OFFICIAL TEAM HUB STYLESHEET
    ========================================= */
 
 :root {
-
   --blue: #0080C6;
-  --dark-blue: #005580;
-  --navy: #102b40;
+  --silver: #B0B7BC;
+  --white: #FFFFFF;
+  --background: #F3F6FA;
+  --text: #202C38;
+  --muted: #64748B;
+  --border: #DCE4EC;
 
-  --background: #f3f6fa;
-  --white: #ffffff;
+  --first-string: #E6F3FF;
+  --second-string: #FFF4CC;
+  --third-string: #FFE8E8;
 
-  --text: #202c38;
-  --muted: #64748b;
-  --border: #dce4ec;
-
-  --first-string: #e6f3ff;
-  --second-string: #fff4cc;
-  --third-string: #ffe8e8;
-
-  --green: #16834b;
-  --red: #b91c1c;
+  --green: #16834B;
+  --red: #B91C1C;
 
   --radius: 12px;
-
-  --shadow: 0 3px 12px rgba(16, 43, 64, 0.07);
-
+  --shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
 }
 
 
-/* GLOBAL */
+/* GLOBAL STYLES */
 
 * {
   box-sizing: border-box;
@@ -46,1599 +40,1011 @@ html {
 }
 
 body {
-
   margin: 0;
-
   font-family: Arial, Helvetica, sans-serif;
-
   background: var(--background);
-
   color: var(--text);
-
   line-height: 1.5;
-
 }
 
 button,
 input,
 select {
-
   font: inherit;
-
 }
 
 button {
-
   cursor: pointer;
+}
 
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
 button:focus-visible,
+a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-
   outline: 3px solid var(--blue);
-
   outline-offset: 3px;
-
 }
 
 button:disabled {
-
   opacity: 0.6;
-
   cursor: wait;
-
 }
 
 h1,
 h2,
 h3,
 p {
-
   margin-top: 0;
-
 }
 
 
 /* CLUB HEADER */
 
 .club-header {
-
-  background: linear-gradient(
-    135deg,
-    var(--dark-blue),
-    var(--blue)
-  );
-
-  color: white;
-
+  background: var(--blue);
+  color: var(--white);
   padding: 28px 20px;
-
-  border-bottom: 4px solid var(--navy);
-
+  border-bottom: 4px solid var(--silver);
 }
 
 .header-inner {
-
   max-width: 1100px;
-
   margin: auto;
-
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 24px;
-
 }
 
 .club-logo {
-
   width: 105px;
-
   height: 105px;
-
   object-fit: contain;
-
 }
 
 .club-brand h1 {
-
   font-size: clamp(22px, 4vw, 34px);
-
   line-height: 1.2;
-
   margin: 0 0 5px;
-
   font-weight: 800;
-
 }
 
 .club-brand p {
-
   font-size: 12px;
-
   font-weight: bold;
-
   letter-spacing: 2px;
-
   margin-bottom: 10px;
-
 }
 
 .season-label {
-
   display: inline-block;
-
   font-size: 11px;
-
   letter-spacing: 1.5px;
-
   font-weight: bold;
-
-  background: rgba(255, 255, 255, 0.17);
-
-  border: 1px solid rgba(255, 255, 255, 0.4);
-
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.5);
   padding: 5px 12px;
-
   border-radius: 20px;
-
 }
 
 
 /* MAIN NAVIGATION */
 
 .main-nav {
-
   display: flex;
-
   justify-content: center;
-
   background: var(--white);
-
   border-bottom: 1px solid var(--border);
-
   box-shadow: var(--shadow);
-
   position: sticky;
-
   top: 0;
-
   z-index: 100;
-
 }
 
 .nav-button {
-
+  display: block;
+  text-align: center;
   padding: 16px 24px;
-
-  border: 0;
-
   border-bottom: 3px solid transparent;
-
-  background: transparent;
-
   color: var(--muted);
-
   font-weight: 700;
-
   font-size: 14px;
-
   white-space: nowrap;
-
 }
 
 .nav-button:hover {
-
   color: var(--blue);
-
-  background: #f4faff;
-
+  background: #F4FAFF;
 }
 
 .nav-button.active {
-
-  color: var(--dark-blue);
-
+  color: var(--blue);
   border-bottom-color: var(--blue);
-
 }
 
 
 /* MAIN CONTENT */
 
 .container {
-
   max-width: 1100px;
-
   margin: auto;
-
   padding: 24px 20px 40px;
-
   min-height: 65vh;
-
 }
+
+
+/* PAGE NAVIGATION
+   CSS fallback allows navigation even if JS fails */
 
 .page {
-
   display: none;
-
+  scroll-margin-top: 85px;
 }
 
-.page.active {
-
+#home {
   display: block;
-
 }
+
+.page:target {
+  display: block;
+}
+
+.container:has(.page:target:not(#home)) #home {
+  display: none;
+}
+
+
+/* JS-controlled navigation */
+
+body.js-ready .page {
+  display: none;
+}
+
+body.js-ready .page.active {
+  display: block;
+}
+
 
 .page-heading {
-
   margin: 18px 0 24px;
-
 }
 
 .page-heading h2 {
-
   font-size: 28px;
-
-  color: var(--navy);
-
+  color: var(--blue);
   margin-bottom: 5px;
-
 }
 
 .page-heading p {
-
   color: var(--muted);
-
   font-size: 14px;
-
   margin: 0;
-
 }
 
 
 /* CONNECTION STATUS */
 
 .connection-bar {
-
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
-
   gap: 12px;
-
   padding: 10px 14px;
-
   background: var(--white);
-
   border: 1px solid var(--border);
-
   border-radius: 8px;
-
   font-size: 12px;
-
   color: var(--muted);
-
 }
 
 .connection-info {
-
   display: flex;
-
   align-items: center;
-
   gap: 8px;
-
 }
 
 .status-dot {
-
   width: 9px;
-
   height: 9px;
-
   flex-shrink: 0;
-
   border-radius: 50%;
-
-  background: #94a3b8;
-
+  background: var(--silver);
 }
 
 .status-dot.connected {
-
   background: var(--green);
-
 }
 
 .status-dot.loading {
-
-  background: #eab308;
-
+  background: #EAB308;
 }
 
 .status-dot.warning {
-
-  background: #d97706;
-
+  background: #D97706;
 }
 
 .status-dot.error {
-
   background: var(--red);
-
 }
 
 .refresh-button {
-
-  border: 1px solid var(--border);
-
+  border: 1px solid var(--blue);
   border-radius: 6px;
-
-  background: white;
-
-  color: var(--dark-blue);
-
+  background: var(--white);
+  color: var(--blue);
   font-weight: bold;
-
   font-size: 12px;
-
-  padding: 7px 12px;
-
+  padding: 8px 13px;
 }
 
 .refresh-button:hover {
-
   background: var(--first-string);
-
 }
 
 .error-message {
-
-  background: #fff1f2;
-
-  border: 1px solid #fecaca;
-
+  background: #FFF1F2;
+  border: 1px solid #FECACA;
   color: var(--red);
-
   border-radius: 8px;
-
   padding: 14px;
-
   margin-top: 12px;
-
   font-size: 14px;
-
 }
 
 
-/* NEXT GAME CARD */
+/* NEXT GAME BANNER */
 
 .next-game-card {
-
-  background: linear-gradient(
-    120deg,
-    var(--navy),
-    var(--dark-blue)
-  );
-
-  color: white;
-
+  background: var(--blue);
+  color: var(--white);
   border-radius: var(--radius);
-
   padding: 25px;
-
   margin-bottom: 24px;
-
   box-shadow: var(--shadow);
-
 }
 
 .eyebrow {
-
   display: block;
-
   font-size: 11px;
-
   font-weight: bold;
-
   letter-spacing: 2px;
-
-  color: #b9e4ff;
-
+  color: var(--white);
   margin-bottom: 10px;
-
 }
 
 .next-game-card h3 {
-
   font-size: 26px;
-
   margin-bottom: 8px;
-
 }
 
 .next-game-card p {
-
+  color: var(--white);
   margin-bottom: 8px;
-
-  color: #d5e7f2;
-
 }
 
 .next-game-details {
-
   display: grid;
-
-  grid-template-columns: repeat(3, 1fr);
-
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-
   margin-top: 20px;
-
 }
 
 .next-game-detail {
-
   padding: 12px;
-
-  background: rgba(255, 255, 255, 0.09);
-
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 8px;
-
   overflow-wrap: anywhere;
-
 }
 
 .next-game-detail span {
-
   display: block;
-
   font-size: 11px;
-
-  color: #c2dff0;
-
+  color: var(--white);
   margin-bottom: 5px;
-
 }
 
 .next-game-detail strong {
-
   font-size: 15px;
-
 }
 
 
 /* DASHBOARD CARDS */
 
 .dashboard-grid {
-
   display: grid;
-
-  grid-template-columns: repeat(2, 1fr);
-
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
-
   margin-bottom: 24px;
-
 }
 
 .dashboard-card {
-
+  display: block;
   text-align: left;
-
   background: var(--white);
-
   border: 1px solid var(--border);
-
   border-top: 4px solid var(--blue);
-
   border-radius: var(--radius);
-
   padding: 22px;
-
   box-shadow: var(--shadow);
-
   color: var(--text);
-
   transition: transform 0.15s, box-shadow 0.15s;
-
 }
 
 .dashboard-card:hover {
-
   transform: translateY(-3px);
-
-  box-shadow: 0 7px 20px rgba(16, 43, 64, 0.12);
-
+  box-shadow: 0 7px 20px rgba(0, 128, 198, 0.12);
 }
 
 .card-icon {
-
   display: inline-flex;
-
   align-items: center;
-
   justify-content: center;
-
   width: 38px;
-
   height: 38px;
-
   border-radius: 8px;
-
   background: var(--first-string);
-
-  color: var(--dark-blue);
-
+  color: var(--blue);
   font-size: 15px;
-
   font-weight: bold;
-
   margin-bottom: 12px;
-
 }
 
 .dashboard-card h3 {
-
   font-size: 20px;
-
-  color: var(--navy);
-
+  color: var(--blue);
   margin-bottom: 6px;
-
 }
 
 .dashboard-card p {
-
   font-size: 13px;
-
   color: var(--muted);
-
   margin-bottom: 16px;
-
 }
 
 .card-link {
-
   font-size: 13px;
-
   font-weight: bold;
-
-  color: var(--dark-blue);
-
+  color: var(--blue);
 }
 
 
 /* SEASON OVERVIEW */
 
 .section-card {
-
-  background: white;
-
+  background: var(--white);
   border: 1px solid var(--border);
-
   border-radius: var(--radius);
-
   padding: 22px;
-
   box-shadow: var(--shadow);
-
 }
 
 .section-card h3 {
-
-  color: var(--navy);
-
+  color: var(--blue);
   font-size: 18px;
-
 }
 
 .overview-grid {
-
   display: grid;
-
-  grid-template-columns: repeat(3, 1fr);
-
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-
 }
 
 .overview-item {
-
   text-align: center;
-
   background: var(--background);
-
   padding: 18px 8px;
-
   border-radius: 8px;
-
 }
 
 .overview-item strong {
-
   display: block;
-
   font-size: 30px;
-
   color: var(--blue);
-
 }
 
 .overview-item span {
-
   color: var(--muted);
-
   font-size: 12px;
-
 }
 
 
 /* SCHEDULE */
 
 .schedule-grid {
-
   display: grid;
-
-  grid-template-columns: repeat(2, 1fr);
-
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-
 }
 
 .schedule-card {
-
-  background: white;
-
+  background: var(--white);
   border: 1px solid var(--border);
-
   border-left: 4px solid var(--blue);
-
   border-radius: var(--radius);
-
   box-shadow: var(--shadow);
-
   padding: 20px;
-
 }
 
 .schedule-card h3 {
-
   font-size: 20px;
-
-  color: var(--navy);
-
+  color: var(--blue);
   margin: 12px 0;
-
 }
 
 .schedule-card p {
-
   font-size: 14px;
-
   color: var(--muted);
-
   margin-bottom: 8px;
-
 }
 
 .schedule-card-header {
-
   display: flex;
-
   justify-content: space-between;
-
   align-items: center;
-
   gap: 8px;
-
 }
 
 .week-label {
-
   font-size: 12px;
-
   font-weight: bold;
-
-  color: var(--dark-blue);
-
+  color: var(--blue);
   text-transform: uppercase;
-
 }
 
 .game-status {
-
   font-size: 11px;
-
   font-weight: bold;
-
   padding: 4px 9px;
-
   background: var(--first-string);
-
-  color: var(--dark-blue);
-
+  color: var(--blue);
   border-radius: 20px;
-
 }
 
 .game-status.completed {
-
-  background: #dcfce7;
-
+  background: #DCFCE7;
   color: #166534;
-
 }
 
 .fixture-times {
-
   display: grid;
-
   grid-template-columns: 1fr 1fr;
-
   gap: 10px;
-
   margin-top: 15px;
-
 }
 
 .fixture-times div {
-
   background: var(--background);
-
   padding: 10px;
-
   border-radius: 6px;
-
 }
 
 .fixture-times span {
-
   display: block;
-
   font-size: 12px;
-
   color: var(--muted);
-
 }
 
 .fixture-result {
-
   border-top: 1px solid var(--border);
-
   padding-top: 12px;
-
   margin-top: 15px;
-
   font-weight: bold;
-
-  color: var(--navy);
-
+  color: var(--blue);
 }
 
 
-/* UNIT AND FORMATION SELECTORS */
+/* FORMATION AND STATISTICS SELECTORS */
 
 .control-label {
-
   font-size: 12px;
-
   font-weight: bold;
-
   color: var(--muted);
-
   text-transform: uppercase;
-
   letter-spacing: 1px;
-
   margin: 20px 0 10px;
-
 }
 
 .selector-group {
-
   display: flex;
-
   flex-wrap: wrap;
-
   gap: 8px;
-
   margin-bottom: 18px;
-
 }
 
 .selector-button {
-
-  background: white;
-
-  color: var(--dark-blue);
-
+  background: var(--white);
+  color: var(--blue);
   border: 1px solid var(--border);
-
   border-radius: 8px;
-
   padding: 11px 16px;
-
   font-size: 14px;
-
   font-weight: bold;
-
   min-height: 44px;
-
 }
 
 .selector-button:hover {
-
   background: var(--first-string);
-
   border-color: var(--blue);
-
 }
 
 .selector-button.active {
-
   background: var(--blue);
-
-  color: white;
-
+  color: var(--white);
   border-color: var(--blue);
-
 }
 
 .formation-title {
-
-  color: var(--navy);
-
+  color: var(--blue);
   font-size: 22px;
-
   margin: 24px 0 16px;
-
 }
 
 
 /* DEPTH CHART LEGEND */
 
 .depth-legend {
-
   display: flex;
-
   flex-wrap: wrap;
-
   gap: 15px;
-
   margin-top: 24px;
-
   font-size: 12px;
-
   color: var(--muted);
-
 }
 
-.legend-item {
-
-  display: flex;
-
+.depth-legend span {
+  display: inline-flex;
   align-items: center;
-
   gap: 6px;
-
 }
 
 .legend-dot {
-
   display: inline-block;
-
   width: 13px;
-
   height: 13px;
-
   border: 1px solid rgba(0, 0, 0, 0.12);
-
   border-radius: 3px;
-
 }
 
 
 /* DEPTH CHART CARDS */
 
 .depth-chart-grid {
-
   display: grid;
-
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
   gap: 14px;
-
 }
 
 .position-card {
-
-  background: white;
-
+  background: var(--white);
   border: 1px solid var(--border);
-
   border-radius: 10px;
-
   overflow: hidden;
-
   box-shadow: var(--shadow);
-
 }
 
 .position-heading {
-
-  background: var(--dark-blue);
-
-  color: white;
-
+  background: var(--blue);
+  color: var(--white);
   padding: 10px 15px;
-
   font-size: 17px;
-
   font-weight: bold;
-
   letter-spacing: 0.5px;
-
 }
 
 .string-row {
-
   padding: 12px 14px;
-
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-
 }
 
 .string-row:last-child {
-
   border-bottom: none;
-
 }
 
 .first-string {
-
   background: var(--first-string);
-
 }
 
 .second-string {
-
   background: var(--second-string);
-
 }
 
 .third-string {
-
   background: var(--third-string);
-
 }
 
 .string-label {
-
   display: block;
-
   font-size: 10px;
-
   font-weight: bold;
-
   text-transform: uppercase;
-
   letter-spacing: 0.8px;
-
   color: #526172;
-
   margin-bottom: 3px;
-
 }
 
 .player-name {
-
   display: block;
-
   font-size: 16px;
-
   font-weight: bold;
-
-  color: var(--navy);
-
+  color: var(--text);
   overflow-wrap: anywhere;
-
 }
 
 .unassigned {
-
   color: var(--muted);
-
   font-weight: normal;
-
 }
 
 
 /* SEARCH AND FILTERS */
 
 .filter-bar {
-
   display: flex;
-
   flex-wrap: wrap;
-
   gap: 12px;
-
   margin-bottom: 15px;
-
 }
 
 .search-input,
 .filter-select {
-
   min-height: 45px;
-
   border: 1px solid var(--border);
-
   border-radius: 8px;
-
   padding: 11px 14px;
-
-  background: white;
-
+  background: var(--white);
   color: var(--text);
-
   font-size: 14px;
-
 }
 
 .search-input {
-
   flex: 1;
-
   min-width: 180px;
-
 }
 
 .filter-select {
-
   min-width: 160px;
-
 }
 
 .result-count,
 .table-hint {
-
   font-size: 12px;
-
   color: var(--muted);
-
 }
 
 
 /* ROSTER */
 
 .roster-grid {
-
   display: grid;
-
   grid-template-columns: repeat(3, minmax(0, 1fr));
-
   gap: 15px;
-
 }
 
 .roster-card {
-
-  background: white;
-
+  background: var(--white);
   border: 1px solid var(--border);
-
   border-radius: var(--radius);
-
   padding: 18px;
-
   box-shadow: var(--shadow);
-
 }
 
 .roster-card-header {
-
   display: flex;
-
   align-items: center;
-
   gap: 14px;
-
   margin-bottom: 14px;
-
 }
 
 .jersey-number {
-
   min-width: 52px;
-
   height: 52px;
-
   padding: 5px;
-
   display: flex;
-
   justify-content: center;
-
   align-items: center;
-
   background: var(--blue);
-
-  color: white;
-
+  color: var(--white);
   font-size: 23px;
-
   font-weight: bold;
-
   border-radius: 8px;
-
 }
 
 .roster-card h3 {
-
   font-size: 17px;
-
   margin: 0;
-
-  color: var(--navy);
-
+  color: var(--blue);
   overflow-wrap: anywhere;
-
 }
 
 .roster-card p {
-
   font-size: 13px;
-
   color: var(--muted);
-
   margin-bottom: 7px;
-
 }
 
 .position-tag {
-
   display: inline-block;
-
   padding: 4px 9px;
-
   margin: 3px 3px 3px 0;
-
   background: var(--first-string);
-
-  color: var(--dark-blue);
-
+  color: var(--blue);
   font-size: 12px;
-
   font-weight: bold;
-
   border-radius: 5px;
-
 }
 
 .player-status {
-
   display: inline-block;
-
   margin-top: 10px;
-
-  background: #edf2f7;
-
+  background: #EDF2F7;
   color: #475569;
-
   font-size: 11px;
-
   font-weight: bold;
-
   padding: 5px 10px;
-
   border-radius: 20px;
-
 }
 
 .player-status.active {
-
-  background: #dcfce7;
-
+  background: #DCFCE7;
   color: #166534;
-
 }
 
 
 /* STATISTICS TABLE */
 
 .table-wrapper {
-
   width: 100%;
-
   overflow-x: auto;
-
-  background: white;
-
+  background: var(--white);
   border: 1px solid var(--border);
-
   border-radius: var(--radius);
-
   box-shadow: var(--shadow);
-
   -webkit-overflow-scrolling: touch;
-
 }
 
 .stats-table {
-
   width: 100%;
-
   border-collapse: collapse;
-
   font-size: 14px;
-
 }
 
 .stats-table th {
-
   padding: 0;
-
   text-align: left;
-
-  background: var(--dark-blue);
-
-  color: white;
-
+  background: var(--blue);
+  color: var(--white);
   white-space: nowrap;
-
 }
 
 .sort-button {
-
   display: block;
-
   width: 100%;
-
   text-align: left;
-
   border: 0;
-
   background: transparent;
-
-  color: white;
-
+  color: var(--white);
   padding: 14px 16px;
-
   font-size: 13px;
-
   font-weight: bold;
-
   white-space: nowrap;
-
 }
 
 .sort-button:hover {
-
-  background: rgba(255, 255, 255, 0.12);
-
+  background: rgba(255, 255, 255, 0.15);
 }
 
 .stats-table td {
-
   padding: 14px 16px;
-
   border-bottom: 1px solid var(--border);
-
   white-space: nowrap;
-
 }
 
 .stats-table td:first-child {
-
   font-weight: bold;
-
-  color: var(--navy);
-
+  color: var(--text);
 }
 
 .stats-table tbody tr:nth-child(even) {
-
-  background: #f5f8fc;
-
+  background: #F5F8FC;
 }
 
 .stats-table tbody tr:hover {
-
   background: var(--first-string);
-
 }
 
 .stats-table tbody tr:last-child td {
-
   border-bottom: 0;
-
 }
 
 
 /* EMPTY STATES */
 
 .empty-state {
-
   grid-column: 1 / -1;
-
-  background: white;
-
+  background: var(--white);
   border: 1px dashed var(--border);
-
   border-radius: var(--radius);
-
   padding: 35px 20px;
-
   text-align: center;
-
   color: var(--muted);
-
   font-size: 14px;
-
 }
 
 
 /* FOOTER */
 
 .site-footer {
-
-  background: var(--navy);
-
-  color: #d6e3ee;
-
+  background: var(--blue);
+  color: var(--white);
   text-align: center;
-
   padding: 26px 15px;
-
   font-size: 13px;
-
 }
 
 .site-footer strong {
-
-  color: white;
-
+  color: var(--white);
   font-size: 15px;
-
 }
 
 .site-footer p {
-
+  color: var(--white);
   margin: 6px 0;
-
 }
 
 .footer-note {
-
-  color: #a9bed1;
-
+  color: var(--white);
   font-size: 11px;
-
 }
 
 
-/* TABLET */
+/* TABLET RESPONSIVENESS */
 
 @media (max-width: 800px) {
 
   .depth-chart-grid,
   .roster-grid {
-
     grid-template-columns: repeat(2, minmax(0, 1fr));
-
   }
 
   .nav-button {
-
     padding: 14px 18px;
-
   }
 
 }
 
 
-/* MOBILE */
+/* MOBILE RESPONSIVENESS */
 
 @media (max-width: 600px) {
 
   .club-header {
-
     padding: 20px 14px;
-
   }
 
   .header-inner {
-
     gap: 13px;
-
   }
 
   .club-logo {
-
     width: 72px;
-
     height: 72px;
-
   }
 
   .club-brand h1 {
-
     font-size: 21px;
-
   }
 
   .club-brand p {
-
     font-size: 9px;
-
     letter-spacing: 1px;
-
   }
 
   .season-label {
-
     font-size: 9px;
-
   }
 
   .main-nav {
-
     justify-content: stretch;
-
   }
 
   .nav-button {
-
     flex: 1;
-
     min-width: 0;
-
     padding: 15px 2px;
-
     font-size: 11px;
-
   }
 
   .container {
-
     padding: 15px 12px 30px;
-
   }
 
   .page-heading h2 {
-
     font-size: 24px;
-
   }
 
   .dashboard-grid {
-
     gap: 10px;
-
   }
 
   .dashboard-card {
-
     padding: 15px;
-
   }
 
   .dashboard-card h3 {
-
     font-size: 17px;
-
   }
 
   .dashboard-card p {
-
     font-size: 12px;
-
   }
 
   .card-link {
-
     font-size: 11px;
-
   }
 
   .next-game-card {
-
     padding: 18px;
-
   }
 
   .next-game-card h3 {
-
     font-size: 22px;
-
   }
 
   .next-game-details {
-
     grid-template-columns: repeat(2, minmax(0, 1fr));
-
   }
 
   .next-game-detail:first-child {
-
     grid-column: 1 / -1;
-
   }
 
   .schedule-grid,
   .roster-grid {
-
     grid-template-columns: 1fr;
-
   }
 
   .depth-chart-grid {
-
     grid-template-columns: repeat(2, minmax(0, 1fr));
-
     gap: 9px;
-
   }
 
   .position-heading {
-
     padding: 9px 12px;
-
   }
 
   .string-row {
-
     padding: 10px;
-
   }
 
   .player-name {
-
     font-size: 14px;
-
   }
 
   .selector-button {
-
     padding: 10px 12px;
-
     font-size: 12px;
-
   }
 
   .overview-item strong {
-
     font-size: 24px;
-
   }
 
   .overview-item span {
-
     font-size: 10px;
-
   }
 
   .filter-bar {
-
     flex-direction: column;
-
   }
 
   .search-input,
   .filter-select {
-
     width: 100%;
-
   }
 
 }
@@ -1646,15 +1052,11 @@ p {
 @media (max-width: 360px) {
 
   .depth-chart-grid {
-
     grid-template-columns: 1fr;
-
   }
 
   .nav-button {
-
     font-size: 10px;
-
   }
 
 }
@@ -1662,15 +1064,11 @@ p {
 @media (prefers-reduced-motion: reduce) {
 
   html {
-
     scroll-behavior: auto;
-
   }
 
   * {
-
     transition: none !important;
-
   }
 
 }
