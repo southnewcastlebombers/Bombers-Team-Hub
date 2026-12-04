@@ -1,334 +1,277 @@
 
 /* =========================================
    SOUTH NEWCASTLE BOMBERS AFC
-   2027 TEAM HUB APPLICATION
+   2027 TEAM HUB
    ========================================= */
 
-"use strict";
-
+'use strict';
 
 /* API CONFIGURATION */
 
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbwmlsH0I-xkY-6d_tKV3WFhsXzlOKX9pLnAjYIbEW2nBdNe3ezOhUqEOHYyeivpqbrI/exec";
-
+  'https://script.google.com/macros/s/AKfycbwmlsH0I-xkY-6d_tKV3WFhsXzlOKX9pLnAjYIbEW2nBdNe3ezOhUqEOHYyeivpqbrI/exec';
 
 /* FORMATION CONFIGURATION */
 
 const FORMATION_GROUPS = {
-
   offence: [
-    "11 Personnel",
-    "12 Personnel",
-    "21 Personnel",
-    "22 Personnel"
+    '11 Personnel',
+    '12 Personnel',
+    '21 Personnel',
+    '22 Personnel'
   ],
-
   defence: [
-    "2-3",
-    "2-4",
-    "3-2",
-    "3-3"
+    '2-3',
+    '2-4',
+    '3-2',
+    '3-3'
   ],
-
   specialTeams: [
-    "Kickoff",
-    "Kick Return",
-    "Punt",
-    "Punt Return",
-    "PATFG",
-    "2PT"
+    'Kickoff',
+    'Kick Return',
+    'Punt',
+    'Punt Return',
+    'PATFG',
+    '2PT'
   ]
-
 };
-
 
 /* STATISTICS CONFIGURATION */
 
 const STATS_LABELS = {
-  statsPassing: "Passing",
-  statsRushing: "Rushing",
-  statsReceiving: "Receiving",
-  statsDefensive: "Defensive",
-  statsSpecialTeams: "Special Teams"
+  statsPassing: 'Passing',
+  statsRushing: 'Rushing',
+  statsReceiving: 'Receiving',
+  statsDefensive: 'Defensive',
+  statsSpecialTeams: 'Special Teams'
 };
-
 
 /* APPLICATION STATE */
 
 let teamData = null;
-let activePage = "home";
-let activeUnit = "offence";
-let activeFormation = "11 Personnel";
-let activeStats = "statsPassing";
+let activeUnit = 'offence';
+let activeFormation = '11 Personnel';
+let activeStats = 'statsPassing';
 let sortColumn = -1;
-let sortDirection = "desc";
+let sortDirection = 'desc';
 let loading = false;
 
+/* HELPER FUNCTIONS */
 
-/* =========================================
-   HELPER FUNCTIONS
-   ========================================= */
+const byId = id => document.getElementById(id);
 
-function byId(id) {
-  return document.getElementById(id);
-}
+const hasValue = v =>
+  v !== null &&
+  v !== undefined &&
+  String(v).trim() !== '';
 
-function hasValue(value) {
-  return value !== null &&
-    value !== undefined &&
-    String(value).trim() !== "";
-}
+const escapeHTML = v =>
+  String(v ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
 
-function escapeHTML(value) {
+const displayValue = (v, fallback = '—') =>
+  escapeHTML(hasValue(v) ? v : fallback);
 
-  return String(value == null ? "" : value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
-}
-
-function displayValue(value, fallback) {
-
-  if (fallback === undefined) {
-    fallback = "—";
-  }
-
-  return escapeHTML(
-    hasValue(value) ? value : fallback
-  );
-
-}
-
-function normalise(value) {
-
-  return String(value == null ? "" : value)
+const normalise = v =>
+  String(v ?? '')
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+    .replace(/[^a-z0-9]/g, '');
 
-}
+const findColumn = (headers, name) =>
+  headers.findIndex(
+    h => normalise(h) === normalise(name)
+  );
 
-function findColumn(headers, name) {
+const getCell = (headers, row, name) =>
+  row[findColumn(headers, name)] ?? '';
 
-  return headers.findIndex(function(header) {
-    return normalise(header) === normalise(name);
-  });
+const emptyState = message =>
+  `<div class="empty-state">
+    ${escapeHTML(message)}
+  </div>`;
 
-}
-
-function getCell(headers, row, name) {
-
-  const index = findColumn(headers, name);
-
-  return index >= 0 ? row[index] : "";
-
-}
+const formationLabel = name =>
+  name === 'PATFG' ? 'PAT/FG' : name;
 
 function readTable(data) {
 
-  if (
-    !Array.isArray(data) ||
-    data.length === 0 ||
-    !Array.isArray(data[0])
-  ) {
-    return {
-      headers: [],
-      rows: []
-    };
-  }
-
-  return {
-
-    headers: data[0].map(function(value) {
-      return String(value == null ? "" : value).trim();
-    }),
-
-    rows: data.slice(1).filter(function(row) {
-      return Array.isArray(row) && row.some(hasValue);
-    })
-
-  };
+  return Array.isArray(data) && Array.isArray(data[0])
+    ? {
+        headers: data[0].map(
+          v => String(v ?? '').trim()
+        ),
+        rows: data.slice(1).filter(
+          r => Array.isArray(r) && r.some(hasValue)
+        )
+      }
+    : {
+        headers: [],
+        rows: []
+      };
 
 }
 
-function emptyState(message) {
+/* MAIN NAVIGATION */
 
-  return '<div class="empty-state">' +
-    escapeHTML(message) +
-    '</div>';
+function showPage(name) {
 
-}
-
-function formationLabel(name) {
-
-  return name === "PATFG" ? "PAT/FG" : name;
-
-}
-
-
-/* =========================================
-   MAIN NAVIGATION
-   ========================================= */
-
-function showPage() {
-
-  const validPages = [
-    "home",
-    "schedule",
-    "depth-chart",
-    "roster",
-    "statistics"
+  const pages = [
+    'home',
+    'schedule',
+    'depth-chart',
+    'roster',
+    'statistics'
   ];
 
-  const requestedPage =
-    window.location.hash.substring(1);
+  const requested = typeof name === 'string'
+    ? name
+    : location.hash.slice(1);
 
-  activePage = validPages.includes(requestedPage)
-    ? requestedPage
-    : "home";
+  const page = pages.includes(requested)
+    ? requested
+    : 'home';
 
-  document.querySelectorAll(".page")
-    .forEach(function(page) {
+  document.querySelectorAll('.page').forEach(el => {
 
-      page.classList.toggle(
-        "active",
-        page.id === activePage
-      );
+    el.classList.toggle(
+      'active',
+      el.id === page
+    );
 
-    });
+  });
 
-  document.querySelectorAll(".nav-button")
-    .forEach(function(link) {
+  document.querySelectorAll('.nav-button').forEach(el => {
 
-      const selected =
-        link.getAttribute("href") === "#" + activePage;
+    const selected =
+      (el.dataset.page ||
+        el.getAttribute('href')?.slice(1)) === page;
 
-      link.classList.toggle("active", selected);
+    el.classList.toggle('active', selected);
 
-      if (selected) {
-        link.setAttribute("aria-current", "page");
-      } else {
-        link.removeAttribute("aria-current");
-      }
+    if (selected) {
+      el.setAttribute('aria-current', 'page');
+    } else {
+      el.removeAttribute('aria-current');
+    }
 
-    });
+  });
 
-  document.body.classList.add("js-ready");
+  document.body.classList.add('js-ready');
 
   window.scrollTo(0, 0);
 
 }
 
-window.addEventListener("hashchange", showPage);
-
-
-/* =========================================
-   CONNECTION STATUS
-   ========================================= */
+/* CONNECTION STATUS */
 
 function setConnectionStatus(message, status) {
 
-  byId("connection-status").textContent = message;
+  byId('connection-status').textContent = message;
 
-  byId("connection-dot").className =
-    "status-dot " + status;
+  byId('connection-dot').className =
+    'status-dot ' + status;
 
 }
 
 function showError(message) {
 
-  const element = byId("error-message");
-
-  element.textContent = message;
-  element.hidden = false;
+  byId('error-message').textContent = message;
+  byId('error-message').hidden = !message;
 
 }
 
-function clearError() {
+/* LAST RETRIEVED TIMESTAMP */
 
-  byId("error-message").hidden = true;
-  byId("error-message").textContent = "";
+function updateTimestamp() {
+
+  const date = new Date(teamData.timestamp);
+
+  byId('last-updated').textContent =
+    'Last retrieved: ' +
+    (
+      Number.isFinite(date.getTime())
+        ? new Intl.DateTimeFormat('en-AU', {
+            timeZone: 'Australia/Sydney',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          }).format(date)
+        : teamData.lastRetrieved || 'Unavailable'
+    );
 
 }
 
-
-/* =========================================
-   API CONNECTION
-   ========================================= */
+/* GOOGLE SHEETS API CONNECTION */
 
 async function loadTeamData() {
 
-  if (loading) {
-    return;
-  }
+  if (loading) return;
 
   loading = true;
 
-  const refreshButton = byId("refresh-button");
+  const button = byId('refresh-button');
 
-  refreshButton.disabled = true;
-  refreshButton.textContent = "Loading...";
+  button.disabled = true;
+  button.textContent = 'Loading...';
 
-  clearError();
+  showError('');
 
   setConnectionStatus(
-    "Connecting to team database...",
-    "loading"
+    'Connecting to team database...',
+    'loading'
   );
 
   const controller = new AbortController();
 
-  const timeout = setTimeout(function() {
-    controller.abort();
-  }, 25000);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    25000
+  );
+
+  const previous = teamData;
 
   try {
 
     const response = await fetch(
-      API_URL + "?t=" + Date.now(),
+      API_URL + '?t=' + Date.now(),
       {
-        method: "GET",
-        cache: "no-store",
-        redirect: "follow",
+        cache: 'no-store',
+        redirect: 'follow',
         signal: controller.signal
       }
     );
 
     if (!response.ok) {
-      throw new Error(
-        "HTTP error " + response.status
-      );
+      throw new Error('HTTP ' + response.status);
     }
 
     const data = await response.json();
 
     if (
       !data ||
-      typeof data !== "object" ||
+      typeof data.formations !== 'object' ||
       !data.formations ||
-      typeof data.formations !== "object" ||
       data.success === false
     ) {
       throw new Error(
-        "Unexpected response from Apps Script"
+        'Unexpected response from Apps Script'
       );
     }
 
     teamData = data;
 
-    console.log("Bombers database loaded", {
-      season: data.season,
-      status: data.status,
-      timestamp: data.timestamp
-    });
-
     if (data.season) {
-      byId("season-label").textContent =
-        data.season + " TEAM HUB";
+      byId('season-label').textContent =
+        data.season + ' TEAM HUB';
     }
 
     updateTimestamp();
@@ -340,70 +283,67 @@ async function loadTeamData() {
     renderStatistics();
 
     const warnings = Array.isArray(data.warnings)
-      ? data.warnings
+      ? data.warnings.slice()
       : [];
 
-    const missingSheets = Array.isArray(data.missingSheets)
-      ? data.missingSheets
-      : [];
+    if (
+      Array.isArray(data.missingSheets) &&
+      data.missingSheets.length
+    ) {
 
-    if (warnings.length || missingSheets.length) {
-
-      setConnectionStatus(
-        "Connected — database warnings",
-        "warning"
-      );
-
-      const messages = warnings.slice();
-
-      if (missingSheets.length) {
-        messages.push(
-          "Missing sheets: " + missingSheets.join(", ")
-        );
-      }
-
-      showError(messages.join(" | "));
-
-    } else {
-
-      setConnectionStatus(
-        "Connected to team database",
-        "connected"
+      warnings.push(
+        'Missing sheets: ' +
+        data.missingSheets.join(', ')
       );
 
     }
 
+    setConnectionStatus(
+      warnings.length
+        ? 'Connected — database warnings'
+        : 'Connected to team database',
+
+      warnings.length
+        ? 'warning'
+        : 'connected'
+    );
+
+    showError(warnings.join(' | '));
+
   } catch (error) {
 
-    console.error("Bombers Team Hub error:", error);
+    console.error('Bombers Team Hub error:', error);
+
+    teamData = previous;
 
     setConnectionStatus(
-      teamData
-        ? "Refresh failed — showing previous data"
-        : "Unable to load team database",
-      "error"
+      previous
+        ? 'Refresh failed — previous data retained'
+        : 'Unable to load team database',
+      'error'
     );
 
     showError(
-      "Database error: " + error.message +
-      ". Select Refresh to try again."
+      'Database error: ' +
+      error.message +
+      '. Select Refresh to try again.'
     );
 
-    if (!teamData) {
+    if (!previous) {
 
-      byId("next-game").innerHTML =
-        "<h3>Database unavailable</h3>" +
-        "<p>Please select Refresh to try again.</p>";
+      byId('next-game').innerHTML =
+        '<h3>Database unavailable</h3>' +
+        '<p>Please select Refresh to try again.</p>';
 
       [
-        "schedule-content",
-        "depth-chart-content",
-        "roster-content",
-        "stats-content"
-      ].forEach(function(id) {
+        'schedule-content',
+        'depth-chart-content',
+        'roster-content',
+        'stats-content'
+      ].forEach(id => {
 
         byId(id).innerHTML = emptyState(
-          "Team data could not be loaded. Select Refresh."
+          'Team data could not be loaded. Select Refresh.'
         );
 
       });
@@ -416,68 +356,20 @@ async function loadTeamData() {
 
     loading = false;
 
-    refreshButton.disabled = false;
-    refreshButton.textContent = "Refresh";
+    button.disabled = false;
+    button.textContent = 'Refresh';
 
   }
 
 }
 
-
-/* =========================================
-   LAST RETRIEVED TIMESTAMP
-   ========================================= */
-
-function updateTimestamp() {
-
-  if (!teamData) {
-    return;
-  }
-
-  const date = new Date(teamData.timestamp);
-
-  if (!Number.isNaN(date.getTime())) {
-
-    const formatted = new Intl.DateTimeFormat(
-      "en-AU",
-      {
-        timeZone: "Australia/Sydney",
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true
-      }
-    ).format(date);
-
-    byId("last-updated").textContent =
-      "Last retrieved: " + formatted;
-
-  } else {
-
-    byId("last-updated").textContent =
-      "Last retrieved: " +
-      (teamData.lastRetrieved || "Unavailable");
-
-  }
-
-}
-
-
-/* =========================================
-   DATE HANDLING
-   ========================================= */
+/* DATE HANDLING */
 
 function parseGameDate(value) {
 
-  if (!hasValue(value)) {
-    return null;
-  }
+  const text = String(value ?? '').trim();
 
-  const text = String(value).trim();
-
-  const australian = text.match(
+  const au = text.match(
     /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
   );
 
@@ -485,69 +377,46 @@ function parseGameDate(value) {
     /^(\d{4})-(\d{2})-(\d{2})/
   );
 
-  let year;
-  let month;
-  let day;
+  if (!au && !iso) return null;
 
-  if (australian) {
-
-    day = Number(australian[1]);
-    month = Number(australian[2]);
-    year = Number(australian[3]);
-
-  } else if (iso) {
-
-    year = Number(iso[1]);
-    month = Number(iso[2]);
-    day = Number(iso[3]);
-
-  } else {
-    return null;
-  }
+  const [y, m, d] = (
+    au
+      ? [au[3], au[2], au[1]]
+      : iso.slice(1)
+  ).map(Number);
 
   const date = new Date(
-    Date.UTC(year, month - 1, day)
+    Date.UTC(y, m - 1, d)
   );
 
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-
-  return date;
+  return (
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === m - 1 &&
+    date.getUTCDate() === d
+  ) ? date : null;
 
 }
 
 function getSydneyToday() {
 
   const parts = new Intl.DateTimeFormat(
-    "en-AU",
+    'en-AU',
     {
-      timeZone: "Australia/Sydney",
-      year: "numeric",
-      month: "numeric",
-      day: "numeric"
+      timeZone: 'Australia/Sydney',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric'
     }
   ).formatToParts(new Date());
 
-  function part(type) {
-
-    return Number(
-      parts.find(function(item) {
-        return item.type === type;
-      }).value
-    );
-
-  }
+  const part = t =>
+    Number(parts.find(p => p.type === t).value);
 
   return new Date(
     Date.UTC(
-      part("year"),
-      part("month") - 1,
-      part("day")
+      part('year'),
+      part('month') - 1,
+      part('day')
     )
   );
 
@@ -557,74 +426,65 @@ function formatGameDate(value) {
 
   const date = parseGameDate(value);
 
-  if (!date) {
-
-    return hasValue(value)
+  return date
+    ? new Intl.DateTimeFormat('en-AU', {
+        timeZone: 'UTC',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(date)
+    : hasValue(value)
       ? String(value)
-      : "Date TBC";
-
-  }
-
-  return new Intl.DateTimeFormat(
-    "en-AU",
-    {
-      timeZone: "UTC",
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }
-  ).format(date);
+      : 'Date TBC';
 
 }
 
-
-/* =========================================
-   SCHEDULE DATA
-   ========================================= */
+/* SCHEDULE DATA */
 
 function getSchedule() {
 
-  const table = readTable(
-    teamData ? teamData.schedule : []
-  );
+  const { headers, rows } =
+    readTable(teamData?.schedule);
 
-  return table.rows.map(function(row) {
+  return rows.map(row =>
 
-    return {
+    Object.fromEntries(
+      [
+        'Week',
+        'Date',
+        'Opponent',
+        'Location',
+        'Arrival',
+        'Kickoff',
+        'Result'
+      ].map(h => [
+        h.toLowerCase(),
+        getCell(headers, row, h)
+      ])
+    )
 
-      week: getCell(table.headers, row, "Week"),
-      date: getCell(table.headers, row, "Date"),
-      opponent: getCell(table.headers, row, "Opponent"),
-      location: getCell(table.headers, row, "Location"),
-      arrival: getCell(table.headers, row, "Arrival"),
-      kickoff: getCell(table.headers, row, "Kickoff"),
-      result: getCell(table.headers, row, "Result")
+  ).filter(g =>
 
-    };
+    hasValue(g.opponent) ||
+    hasValue(g.date)
 
-  }).filter(function(game) {
+  ).sort((a, b) => {
 
-    return hasValue(game.opponent) ||
-      hasValue(game.date);
+    const x = parseGameDate(a.date);
+    const y = parseGameDate(b.date);
 
-  }).sort(function(a, b) {
-
-    const dateA = parseGameDate(a.date);
-    const dateB = parseGameDate(b.date);
-
-    if (dateA && dateB) {
-      return dateA - dateB;
-    }
-
-    if (dateA) return -1;
-    if (dateB) return 1;
-
-    return String(a.week).localeCompare(
-      String(b.week),
-      undefined,
-      { numeric: true }
-    );
+    return x && y
+      ? x - y
+      : x
+        ? -1
+        : y
+          ? 1
+          : String(a.week).localeCompare(
+              String(b.week),
+              undefined,
+              { numeric: true }
+            );
 
   });
 
@@ -632,66 +492,73 @@ function getSchedule() {
 
 function weekLabel(week) {
 
-  if (!hasValue(week)) {
-    return "Fixture";
-  }
-
-  const value = String(week).trim();
-
-  return /^week\b/i.test(value)
-    ? value
-    : "Week " + value;
+  return !hasValue(week)
+    ? 'Fixture'
+    : /^week\b/i.test(String(week))
+      ? String(week)
+      : 'Week ' + week;
 
 }
 
-
-/* =========================================
-   HOME PAGE
-   ========================================= */
+/* HOME PAGE */
 
 function renderHome() {
 
-  if (!teamData) {
-    return;
-  }
+  if (!teamData) return;
 
   const schedule = getSchedule();
-  const roster = getRosterPlayers();
   const today = getSydneyToday();
 
-  const nextGame = schedule.find(function(game) {
+  const next = schedule.find(g => {
 
-    const date = parseGameDate(game.date);
+    const d = parseGameDate(g.date);
 
-    return date &&
-      date >= today &&
-      !hasValue(game.result);
-
-  });
-
-  byId("player-count").textContent = roster.length;
-
-  byId("fixture-count").textContent = schedule.length;
-
-  let formationCount = 0;
-
-  Object.keys(FORMATION_GROUPS).forEach(function(unit) {
-
-    FORMATION_GROUPS[unit].forEach(function(name) {
-
-      if (readTable(getFormationData(name)).rows.length) {
-        formationCount++;
-      }
-
-    });
+    return d &&
+      d >= today &&
+      !hasValue(g.result);
 
   });
 
-  byId("formation-count").textContent = formationCount;
+  byId('player-count').textContent =
+    getRosterPlayers().length;
 
-  if (!nextGame) {
+  byId('fixture-count').textContent =
+    schedule.length;
 
-    byId("next-game").innerHTML = `
+  byId('formation-count').textContent =
+    Object.values(FORMATION_GROUPS)
+      .flat()
+      .filter(n =>
+        readTable(getFormationData(n)).rows.length
+      ).length;
+
+  byId('next-game').innerHTML = next
+    ? `
+      <h3>
+        vs ${displayValue(next.opponent, 'Opponent TBC')}
+      </h3>
+
+      <p>
+        ${escapeHTML(weekLabel(next.week))}
+        ·
+        ${escapeHTML(formatGameDate(next.date))}
+      </p>
+
+      <div class="next-game-details">
+
+        ${['Location', 'Arrival', 'Kickoff']
+          .map(h => `
+            <div class="next-game-detail">
+              <span>${h}</span>
+              <strong>
+                ${displayValue(next[h.toLowerCase()], 'TBC')}
+              </strong>
+            </div>
+          `).join('')}
+
+      </div>
+    `
+    : `
       <h3>No upcoming fixture</h3>
       <p>
         Upcoming game information will appear here
@@ -699,262 +566,183 @@ function renderHome() {
       </p>
     `;
 
-    return;
-
-  }
-
-  byId("next-game").innerHTML = `
-
-    <h3>
-      vs ${displayValue(nextGame.opponent, "Opponent TBC")}
-    </h3>
-
-    <p>
-      ${escapeHTML(weekLabel(nextGame.week))}
-      &middot;
-      ${escapeHTML(formatGameDate(nextGame.date))}
-    </p>
-
-    <div class="next-game-details">
-
-      <div class="next-game-detail">
-        <span>Location</span>
-        <strong>
-          ${displayValue(nextGame.location, "TBC")}
-        </strong>
-      </div>
-
-      <div class="next-game-detail">
-        <span>Arrival</span>
-        <strong>
-          ${displayValue(nextGame.arrival, "TBC")}
-        </strong>
-      </div>
-
-      <div class="next-game-detail">
-        <span>Kickoff</span>
-        <strong>
-          ${displayValue(nextGame.kickoff, "TBC")}
-        </strong>
-      </div>
-
-    </div>
-
-  `;
-
 }
 
-
-/* =========================================
-   SCHEDULE PAGE
-   ========================================= */
+/* SCHEDULE PAGE */
 
 function renderSchedule() {
 
   if (!teamData) return;
 
   const schedule = getSchedule();
-  const container = byId("schedule-content");
   const today = getSydneyToday();
 
-  if (!schedule.length) {
+  byId('schedule-content').innerHTML =
+    schedule.length
+      ? `
+        <div class="schedule-grid">
 
-    container.innerHTML = emptyState(
-      "No fixtures have been published yet."
-    );
+          ${schedule.map(g => {
 
-    return;
+            const d = parseGameDate(g.date);
 
-  }
+            const completed = hasValue(g.result);
 
-  container.innerHTML = `
+            const status = completed
+              ? 'Result published'
+              : !d
+                ? 'Date TBC'
+                : d < today
+                  ? 'Awaiting result'
+                  : +d === +today
+                    ? 'Game day'
+                    : 'Upcoming';
 
-    <div class="schedule-grid">
+            return `
 
-      ${schedule.map(function(game) {
+              <article class="schedule-card">
 
-        const date = parseGameDate(game.date);
-        const completed = hasValue(game.result);
+                <div class="schedule-card-header">
 
-        let status = "Date TBC";
+                  <span class="week-label">
+                    ${escapeHTML(weekLabel(g.week))}
+                  </span>
 
-        if (completed) {
+                  <span class="game-status ${completed ? 'completed' : ''}">
+                    ${status}
+                  </span>
 
-          status = "Result published";
+                </div>
 
-        } else if (date && date < today) {
+                <h3>
+                  vs ${displayValue(g.opponent, 'Opponent TBC')}
+                </h3>
 
-          status = "Awaiting result";
+                <p>
+                  ${escapeHTML(formatGameDate(g.date))}
+                </p>
 
-        } else if (
-          date &&
-          date.getTime() === today.getTime()
-        ) {
+                <p>
+                  <strong>Location:</strong>
+                  ${displayValue(g.location, 'TBC')}
+                </p>
 
-          status = "Game day";
+                <div class="fixture-times">
 
-        } else if (date) {
+                  <div>
+                    <span>Arrival</span>
+                    <strong>
+                      ${displayValue(g.arrival, 'TBC')}
+                    </strong>
+                  </div>
 
-          status = "Upcoming";
+                  <div>
+                    <span>Kickoff</span>
+                    <strong>
+                      ${displayValue(g.kickoff, 'TBC')}
+                    </strong>
+                  </div>
 
-        }
+                </div>
 
-        return `
+                ${completed
+                  ? `
+                    <div class="fixture-result">
+                      Result: ${escapeHTML(g.result)}
+                    </div>
+                  `
+                  : ''}
 
-          <article class="schedule-card">
+              </article>
 
-            <div class="schedule-card-header">
+            `;
 
-              <span class="week-label">
-                ${escapeHTML(weekLabel(game.week))}
-              </span>
+          }).join('')}
 
-              <span class="game-status ${completed ? "completed" : ""}">
-                ${status}
-              </span>
-
-            </div>
-
-            <h3>
-              vs ${displayValue(game.opponent, "Opponent TBC")}
-            </h3>
-
-            <p>
-              ${escapeHTML(formatGameDate(game.date))}
-            </p>
-
-            <p>
-              <strong>Location:</strong>
-              ${displayValue(game.location, "TBC")}
-            </p>
-
-            <div class="fixture-times">
-
-              <div>
-                <span>Arrival</span>
-                <strong>
-                  ${displayValue(game.arrival, "TBC")}
-                </strong>
-              </div>
-
-              <div>
-                <span>Kickoff</span>
-                <strong>
-                  ${displayValue(game.kickoff, "TBC")}
-                </strong>
-              </div>
-
-            </div>
-
-            ${completed
-              ? '<div class="fixture-result">Result: ' +
-                escapeHTML(game.result) + '</div>'
-              : ""}
-
-          </article>
-
-        `;
-
-      }).join("")}
-
-    </div>
-
-  `;
+        </div>
+      `
+      : emptyState(
+          'No fixtures have been published yet.'
+        );
 
 }
 
-
-/* =========================================
-   DEPTH CHART DATA
-   ========================================= */
+/* DEPTH CHART DATA */
 
 function getFormationData(name) {
 
-  if (!teamData || !teamData.formations) {
-    return [];
-  }
+  const f = teamData?.formations || {};
 
-  if (name === "PATFG") {
-
-    const modern = teamData.formations.PATFG;
-
-    if (Array.isArray(modern) && modern.length) {
-      return modern;
-    }
-
-    return teamData.formations["PAT/FG"] || [];
-
-  }
-
-  return teamData.formations[name] || [];
+  return name === 'PATFG'
+    ? (
+        f.PATFG?.length
+          ? f.PATFG
+          : f['PAT/FG'] || []
+      )
+    : f[name] || [];
 
 }
 
+/* BUTTON SELECTION */
 
-/* =========================================
-   UNIT SELECTION
-   ========================================= */
+function selectButtons(selector, key, value) {
+
+  document.querySelectorAll(selector).forEach(b => {
+
+    const selected = b.dataset[key] === value;
+
+    b.classList.toggle('active', selected);
+
+    b.setAttribute(
+      'aria-pressed',
+      String(selected)
+    );
+
+  });
+
+}
+
+/* UNIT SELECTION */
 
 function selectUnit(unit) {
 
-  if (!Object.prototype.hasOwnProperty.call(
-    FORMATION_GROUPS,
-    unit
-  )) {
+  if (!Object.hasOwn(FORMATION_GROUPS, unit)) {
     return;
   }
 
   activeUnit = unit;
+
   activeFormation = FORMATION_GROUPS[unit][0];
 
-  document.querySelectorAll("[data-unit]")
-    .forEach(function(button) {
-
-      const selected = button.dataset.unit === unit;
-
-      button.classList.toggle("active", selected);
-
-      button.setAttribute(
-        "aria-pressed",
-        String(selected)
-      );
-
-    });
+  selectButtons(
+    '[data-unit]',
+    'unit',
+    unit
+  );
 
   renderFormationButtons();
   renderDepthChart();
 
 }
 
-
-/* =========================================
-   FORMATION BUTTONS
-   ========================================= */
+/* FORMATION BUTTONS */
 
 function renderFormationButtons() {
 
-  const formations = FORMATION_GROUPS[activeUnit];
+  byId('formation-buttons').innerHTML =
+    FORMATION_GROUPS[activeUnit].map(n => `
 
-  byId("formation-buttons").innerHTML =
-    formations.map(function(name) {
+      <button
+        type="button"
+        class="selector-button ${n === activeFormation ? 'active' : ''}"
+        data-formation="${escapeHTML(n)}"
+        aria-pressed="${n === activeFormation}">
 
-      const selected = name === activeFormation;
+        ${escapeHTML(formationLabel(n))}
 
-      return `
+      </button>
 
-        <button
-          type="button"
-          class="selector-button ${selected ? "active" : ""}"
-          data-formation="${escapeHTML(name)}"
-          aria-pressed="${selected}">
-
-          ${escapeHTML(formationLabel(name))}
-
-        </button>
-
-      `;
-
-    }).join("");
+    `).join('');
 
 }
 
@@ -971,394 +759,323 @@ function selectFormation(name) {
 
 }
 
-
-/* =========================================
-   RENDER DEPTH CHART
-   ========================================= */
+/* RENDER DEPTH CHART */
 
 function renderDepthChart() {
 
-  const container = byId("depth-chart-content");
-
-  byId("formation-title").textContent =
+  byId('formation-title').textContent =
     formationLabel(activeFormation);
 
   if (!teamData) return;
 
-  const table = readTable(
-    getFormationData(activeFormation)
+  const { headers, rows } =
+    readTable(getFormationData(activeFormation));
+
+  const positions = rows.filter(row =>
+
+    hasValue(
+      getCell(headers, row, 'Position')
+    )
+
   );
 
-  const rows = table.rows.filter(function(row) {
+  byId('depth-chart-content').innerHTML =
+    positions.length
+      ? positions.map(row => `
 
-    return hasValue(
-      getCell(table.headers, row, "Position")
-    );
+        <article class="position-card">
 
-  });
+          <div class="position-heading">
 
-  if (!rows.length) {
+            ${displayValue(
+              getCell(headers, row, 'Position')
+            )}
 
-    container.innerHTML = emptyState(
-      "No depth chart has been published for this formation."
-    );
+          </div>
 
-    return;
+          ${[
+            '1st String',
+            '2nd String',
+            '3rd String'
+          ].map((h, i) => {
 
-  }
+            const v = getCell(headers, row, h);
 
-  function stringRow(label, value, className) {
+            const colour = [
+              'first-string',
+              'second-string',
+              'third-string'
+            ][i];
 
-    return `
+            return `
 
-      <div class="string-row ${className}">
+              <div class="string-row ${colour}">
 
-        <span class="string-label">
-          ${label}
-        </span>
+                <span class="string-label">
+                  ${h}
+                </span>
 
-        <span class="player-name ${hasValue(value) ? "" : "unassigned"}">
-          ${displayValue(value)}
-        </span>
+                <span class="player-name ${hasValue(v) ? '' : 'unassigned'}">
+                  ${displayValue(v)}
+                </span>
 
-      </div>
+              </div>
 
-    `;
+            `;
 
-  }
+          }).join('')}
 
-  container.innerHTML = rows.map(function(row) {
+        </article>
 
-    const position = getCell(
-      table.headers, row, "Position"
-    );
-
-    const first = getCell(
-      table.headers, row, "1st String"
-    );
-
-    const second = getCell(
-      table.headers, row, "2nd String"
-    );
-
-    const third = getCell(
-      table.headers, row, "3rd String"
-    );
-
-    return `
-
-      <article class="position-card">
-
-        <div class="position-heading">
-          ${displayValue(position)}
-        </div>
-
-        ${stringRow("1st String", first, "first-string")}
-
-        ${stringRow("2nd String", second, "second-string")}
-
-        ${stringRow("3rd String", third, "third-string")}
-
-      </article>
-
-    `;
-
-  }).join("");
+      `).join('')
+      : emptyState(
+          'No depth chart has been published for this formation.'
+        );
 
 }
 
-
-/* =========================================
-   ROSTER DATA
-   ========================================= */
+/* ROSTER DATA */
 
 function getRosterPlayers() {
 
-  const table = readTable(
-    teamData ? teamData.roster : []
+  const { headers, rows } =
+    readTable(teamData?.roster);
+
+  return rows.map(row => ({
+
+    name: [
+      getCell(headers, row, 'First Name'),
+      getCell(headers, row, 'Last Name')
+    ].filter(hasValue).join(' '),
+
+    jersey: getCell(
+      headers, row, 'Jersey'
+    ),
+
+    primary: String(
+      getCell(headers, row, 'Primary Position')
+    ).trim(),
+
+    secondary: String(
+      getCell(headers, row, 'Secondary Position')
+    ).trim(),
+
+    status: getCell(
+      headers, row, 'Status'
+    )
+
+  })).filter(p =>
+
+    hasValue(p.name)
+
+  ).sort((a, b) =>
+
+    hasValue(a.jersey) !== hasValue(b.jersey)
+      ? (hasValue(a.jersey) ? -1 : 1)
+      : String(a.jersey).localeCompare(
+          String(b.jersey),
+          undefined,
+          { numeric: true }
+        ) || a.name.localeCompare(b.name)
+
   );
-
-  return table.rows.map(function(row) {
-
-    const firstName = getCell(
-      table.headers, row, "First Name"
-    );
-
-    const lastName = getCell(
-      table.headers, row, "Last Name"
-    );
-
-    return {
-
-      name: [firstName, lastName]
-        .filter(hasValue)
-        .join(" "),
-
-      jersey: getCell(
-        table.headers, row, "Jersey"
-      ),
-
-      primary: String(
-        getCell(table.headers, row, "Primary Position") || ""
-      ).trim(),
-
-      secondary: String(
-        getCell(table.headers, row, "Secondary Position") || ""
-      ).trim(),
-
-      status: getCell(
-        table.headers, row, "Status"
-      )
-
-    };
-
-  }).filter(function(player) {
-
-    return hasValue(player.name);
-
-  }).sort(function(a, b) {
-
-    if (hasValue(a.jersey) && !hasValue(b.jersey)) {
-      return -1;
-    }
-
-    if (!hasValue(a.jersey) && hasValue(b.jersey)) {
-      return 1;
-    }
-
-    return String(a.jersey).localeCompare(
-      String(b.jersey),
-      undefined,
-      { numeric: true }
-    ) || a.name.localeCompare(b.name);
-
-  });
 
 }
 
-
-/* =========================================
-   POSITION FILTER
-   ========================================= */
+/* ROSTER POSITION FILTER */
 
 function populatePositionFilter() {
 
-  const select = byId("position-filter");
-  const previousValue = select.value;
+  const select = byId('position-filter');
 
-  const players = getRosterPlayers();
-  const positions = [];
+  const previous = select.value;
 
-  players.forEach(function(player) {
+  const positions = [
 
-    [player.primary, player.secondary]
-      .forEach(function(position) {
+    ...new Set(
+      getRosterPlayers()
+        .flatMap(p => [
+          p.primary,
+          p.secondary
+        ])
+        .filter(hasValue)
+    )
 
-        if (
-          hasValue(position) &&
-          !positions.includes(position)
-        ) {
-
-          positions.push(position);
-
-        }
-
-      });
-
-  });
-
-  positions.sort();
+  ].sort();
 
   select.innerHTML =
     '<option value="">All Positions</option>' +
-    positions.map(function(position) {
 
-      return '<option value="' +
-        escapeHTML(position) +
-        '">' +
-        escapeHTML(position) +
-        '</option>';
+    positions.map(p => `
 
-    }).join("");
+      <option value="${escapeHTML(p)}">
+        ${escapeHTML(p)}
+      </option>
 
-  if (positions.includes(previousValue)) {
-    select.value = previousValue;
+    `).join('');
+
+  if (positions.includes(previous)) {
+    select.value = previous;
   }
 
 }
 
+/* ROSTER STATUS COLOURS */
 
-/* =========================================
-   RENDER ROSTER
-   ========================================= */
+function statusClass(value) {
+
+  const status = normalise(value);
+
+  return [
+    'active',
+    'injured',
+    'unavailable'
+  ].includes(status)
+    ? status
+    : '';
+
+}
+
+/* RENDER ROSTER */
 
 function renderRoster() {
 
   if (!teamData) return;
 
-  const container = byId("roster-content");
-
-  const search = byId("roster-search")
+  const search = byId('roster-search')
     .value.trim().toLowerCase();
 
-  const selectedPosition =
-    byId("position-filter").value;
+  const position = byId('position-filter').value;
 
-  const allPlayers = getRosterPlayers();
+  const all = getRosterPlayers();
 
-  const players = allPlayers.filter(function(player) {
+  const players = all.filter(p =>
 
-    const text = [
+    [
+      p.name,
+      p.jersey,
+      p.primary,
+      p.secondary,
+      p.status,
+      '#' + p.jersey
+    ].join(' ').toLowerCase().includes(search)
 
-      player.name,
-      player.jersey,
-      player.primary,
-      player.secondary,
-      player.status
+    &&
 
-    ].join(" ").toLowerCase();
+    (
+      !position ||
+      p.primary === position ||
+      p.secondary === position
+    )
 
-    const matchesSearch = text.includes(search);
+  );
 
-    const matchesPosition =
-      !selectedPosition ||
-      player.primary === selectedPosition ||
-      player.secondary === selectedPosition;
+  byId('roster-result-count').textContent =
+    players.length + ' of ' + all.length + ' players';
 
-    return matchesSearch && matchesPosition;
+  byId('roster-content').innerHTML =
+    players.length
+      ? players.map(p => `
 
-  });
+        <article class="roster-card">
 
-  byId("roster-result-count").textContent =
-    players.length + " of " + allPlayers.length + " players";
+          <div class="roster-card-header">
 
-  if (!players.length) {
+            <div class="jersey-number">
 
-    container.innerHTML = emptyState(
-      allPlayers.length
-        ? "No players match your search."
-        : "No players have been added to the roster yet."
-    );
+              ${hasValue(p.jersey)
+                ? '#' + escapeHTML(p.jersey)
+                : '—'}
 
-    return;
+            </div>
 
-  }
-
-  container.innerHTML = players.map(function(player) {
-
-    const active = normalise(player.status) === "active";
-
-    return `
-
-      <article class="roster-card">
-
-        <div class="roster-card-header">
-
-          <div class="jersey-number">
-
-            ${hasValue(player.jersey)
-              ? "#" + escapeHTML(player.jersey)
-              : "—"}
+            <h3>
+              ${escapeHTML(p.name)}
+            </h3>
 
           </div>
 
-          <h3>
-            ${escapeHTML(player.name)}
-          </h3>
+          <p>Primary Position</p>
 
-        </div>
-
-        <p>Primary Position</p>
-
-        <span class="position-tag">
-          ${displayValue(player.primary, "TBC")}
-        </span>
-
-        ${hasValue(player.secondary)
-          ? `
-            <p style="margin-top:10px">
-              Secondary Position
-            </p>
-
-            <span class="position-tag">
-              ${escapeHTML(player.secondary)}
-            </span>
-          `
-          : ""}
-
-        <div>
-
-          <span class="player-status ${active ? "active" : ""}">
-            ${displayValue(player.status, "Status TBC")}
+          <span class="position-tag">
+            ${displayValue(p.primary, 'TBC')}
           </span>
 
-        </div>
+          ${hasValue(p.secondary)
+            ? `
 
-      </article>
+              <p style="margin-top:10px">
+                Secondary Position
+              </p>
 
-    `;
+              <span class="position-tag">
+                ${escapeHTML(p.secondary)}
+              </span>
 
-  }).join("");
+            `
+            : ''}
+
+          <div>
+
+            <span class="player-status ${statusClass(p.status)}">
+              ${displayValue(p.status, 'Status TBC')}
+            </span>
+
+          </div>
+
+        </article>
+
+      `).join('')
+      : emptyState(
+          all.length
+            ? 'No players match your search.'
+            : 'No players have been added to the roster yet.'
+        );
 
 }
 
-
-/* =========================================
-   STATISTICS SELECTION
-   ========================================= */
+/* STATISTICS SELECTION */
 
 function selectStatistics(category) {
 
-  if (!Object.prototype.hasOwnProperty.call(
-    STATS_LABELS,
-    category
-  )) {
+  if (!Object.hasOwn(STATS_LABELS, category)) {
     return;
   }
 
   activeStats = category;
   sortColumn = -1;
-  sortDirection = "desc";
+  sortDirection = 'desc';
 
-  document.querySelectorAll("[data-stats]")
-    .forEach(function(button) {
+  selectButtons(
+    '[data-stats]',
+    'stats',
+    category
+  );
 
-      const selected =
-        button.dataset.stats === category;
-
-      button.classList.toggle("active", selected);
-
-      button.setAttribute(
-        "aria-pressed",
-        String(selected)
-      );
-
-    });
-
-  byId("stats-title").textContent =
-    STATS_LABELS[activeStats] + " Statistics";
+  byId('stats-title').textContent =
+    STATS_LABELS[category] + ' Statistics';
 
   renderStatistics();
 
 }
 
-
-/* =========================================
-   STATISTICS SORTING
-   ========================================= */
+/* STATISTICS SORTING */
 
 function sortStatistics(index) {
 
   if (sortColumn === index) {
 
-    sortDirection =
-      sortDirection === "asc" ? "desc" : "asc";
+    sortDirection = sortDirection === 'asc'
+      ? 'desc'
+      : 'asc';
 
   } else {
 
     sortColumn = index;
 
-    sortDirection = index === 0 ? "asc" : "desc";
+    sortDirection = index === 0
+      ? 'asc'
+      : 'desc';
 
   }
 
@@ -1372,290 +1089,230 @@ function compareValues(a, b) {
   if (!hasValue(a)) return 1;
   if (!hasValue(b)) return -1;
 
-  const numberA = Number(a);
-  const numberB = Number(b);
+  const x = Number(a);
+  const y = Number(b);
 
-  let result;
+  const result =
+    Number.isFinite(x) &&
+    Number.isFinite(y)
+      ? x - y
+      : String(a).localeCompare(
+          String(b),
+          undefined,
+          {
+            numeric: true,
+            sensitivity: 'base'
+          }
+        );
 
-  if (
-    Number.isFinite(numberA) &&
-    Number.isFinite(numberB)
-  ) {
-
-    result = numberA - numberB;
-
-  } else {
-
-    result = String(a).localeCompare(
-      String(b),
-      undefined,
-      {
-        numeric: true,
-        sensitivity: "base"
-      }
-    );
-
-  }
-
-  return sortDirection === "asc"
+  return sortDirection === 'asc'
     ? result
     : -result;
 
 }
 
-
-/* =========================================
-   RENDER STATISTICS
-   ========================================= */
+/* RENDER STATISTICS */
 
 function renderStatistics() {
 
-  if (!teamData) return;
-
-  const container = byId("stats-content");
-
   const title = STATS_LABELS[activeStats];
 
-  byId("stats-title").textContent =
-    title + " Statistics";
+  byId('stats-title').textContent =
+    title + ' Statistics';
 
-  const table = readTable(
-    teamData[activeStats]
-  );
+  if (!teamData) return;
 
-  const search = byId("stats-search")
+  const { headers, rows } =
+    readTable(teamData[activeStats]);
+
+  const search = byId('stats-search')
     .value.trim().toLowerCase();
 
-  const playerColumn = findColumn(
-    table.headers,
-    "Player"
+  const index = findColumn(headers, 'Player');
+
+  const filtered = rows.filter(r =>
+
+    hasValue(r[index]) &&
+    String(r[index]).toLowerCase().includes(search)
+
   );
-
-  let rows = table.rows.filter(function(row) {
-
-    const player = row[playerColumn];
-
-    return hasValue(player) &&
-      String(player).toLowerCase().includes(search);
-
-  });
 
   if (
     sortColumn >= 0 &&
-    sortColumn < table.headers.length
+    sortColumn < headers.length
   ) {
 
-    rows.sort(function(a, b) {
-
-      return compareValues(
+    filtered.sort((a, b) =>
+      compareValues(
         a[sortColumn],
         b[sortColumn]
-      );
-
-    });
-
-  }
-
-  if (!rows.length) {
-
-    container.innerHTML = emptyState(
-      search
-        ? "No player statistics match your search."
-        : "No " + title.toLowerCase() +
-          " statistics have been published yet."
+      )
     );
 
-    return;
-
   }
 
-  const headers = table.headers.map(function(header, index) {
+  byId('stats-content').innerHTML =
+    filtered.length
+      ? `
 
-    const sorted = sortColumn === index;
+        <div class="table-wrapper">
 
-    const arrow = sorted
-      ? (sortDirection === "asc" ? " ▲" : " ▼")
-      : " ↕";
+          <table class="stats-table"
+            aria-label="${escapeHTML(title)} statistics">
 
-    const ariaSort = sorted
-      ? (sortDirection === "asc" ? "ascending" : "descending")
-      : "none";
+            <thead>
 
-    return `
+              <tr>
 
-      <th scope="col" aria-sort="${ariaSort}">
+                ${headers.map((h, i) => `
 
-        <button
-          type="button"
-          class="sort-button"
-          data-sort="${index}">
+                  <th scope="col"
+                    aria-sort="${sortColumn === i
+                      ? (
+                          sortDirection === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                        )
+                      : 'none'}">
 
-          ${escapeHTML(header)}${arrow}
+                    <button
+                      type="button"
+                      class="sort-button"
+                      data-sort="${i}">
 
-        </button>
+                      ${escapeHTML(h)}
 
-      </th>
+                      ${sortColumn === i
+                        ? (
+                            sortDirection === 'asc'
+                              ? '▲'
+                              : '▼'
+                          )
+                        : '↕'}
 
-    `;
+                    </button>
 
-  }).join("");
+                  </th>
 
-  const body = rows.map(function(row) {
+                `).join('')}
 
-    return `
+              </tr>
 
-      <tr>
+            </thead>
 
-        ${table.headers.map(function(header, index) {
+            <tbody>
 
-          return "<td>" +
-            displayValue(row[index]) +
-            "</td>";
+              ${filtered.map(r => `
 
-        }).join("")}
+                <tr>
 
-      </tr>
+                  ${headers.map((_, i) => `
 
-    `;
+                    <td>
+                      ${displayValue(r[i])}
+                    </td>
 
-  }).join("");
+                  `).join('')}
 
-  container.innerHTML = `
+                </tr>
 
-    <div class="table-wrapper">
+              `).join('')}
 
-      <table class="stats-table"
-        aria-label="${escapeHTML(title)} statistics">
+            </tbody>
 
-        <thead>
-          <tr>${headers}</tr>
-        </thead>
+          </table>
 
-        <tbody>
-          ${body}
-        </tbody>
+        </div>
 
-      </table>
-
-    </div>
-
-  `;
-
-}
-
-
-/* =========================================
-   BUTTON EVENT HANDLERS
-   ========================================= */
-
-function initialiseEvents() {
-
-  document.querySelectorAll("[data-unit]")
-    .forEach(function(button) {
-
-      button.addEventListener("click", function() {
-        selectUnit(button.dataset.unit);
-      });
-
-    });
-
-  byId("formation-buttons")
-    .addEventListener("click", function(event) {
-
-      const button = event.target.closest(
-        "[data-formation]"
-      );
-
-      if (button) {
-        selectFormation(button.dataset.formation);
-      }
-
-    });
-
-  document.querySelectorAll("[data-stats]")
-    .forEach(function(button) {
-
-      button.addEventListener("click", function() {
-        selectStatistics(button.dataset.stats);
-      });
-
-    });
-
-  byId("stats-content")
-    .addEventListener("click", function(event) {
-
-      const button = event.target.closest("[data-sort]");
-
-      if (button) {
-        sortStatistics(Number(button.dataset.sort));
-      }
-
-    });
-
-  byId("refresh-button")
-    .addEventListener("click", loadTeamData);
-
-  byId("roster-search")
-    .addEventListener("input", renderRoster);
-
-  byId("position-filter")
-    .addEventListener("change", renderRoster);
-
-  byId("stats-search")
-    .addEventListener("input", renderStatistics);
+      `
+      : emptyState(
+          search
+            ? 'No player statistics match your search.'
+            : 'No ' + title.toLowerCase() +
+              ' statistics have been published yet.'
+        );
 
 }
 
-
-/* =========================================
-   START APPLICATION
-   ========================================= */
+/* INITIALISE TEAM HUB */
 
 function initialiseApp() {
 
-  console.log("Bombers Team Hub v2027.3 starting");
+  console.log(
+    'Bombers Team Hub — roster status update'
+  );
 
-  try {
+  showPage();
 
-    // Navigation works before the API connects.
-    showPage();
+  window.addEventListener(
+    'hashchange',
+    showPage
+  );
 
-    // Connect all interactive buttons.
-    initialiseEvents();
+  document.addEventListener('click', event => {
 
-    // Display available formation buttons.
-    renderFormationButtons();
+    const b = event.target.closest('button');
 
-    // Retrieve the Google Sheets database.
-    loadTeamData();
+    if (!b) return;
 
-  } catch (error) {
+    if (b.dataset.page) {
 
-    console.error(
-      "Team Hub initialisation error:",
-      error
-    );
+      location.hash = b.dataset.page;
 
-    setConnectionStatus(
-      "Website initialisation failed",
-      "error"
-    );
+      showPage(b.dataset.page);
 
-    showError(
-      "Website error: " + error.message
-    );
+    }
 
-  }
+    if (b.dataset.unit) {
+      selectUnit(b.dataset.unit);
+    }
+
+    if (b.dataset.formation) {
+      selectFormation(b.dataset.formation);
+    }
+
+    if (b.dataset.stats) {
+      selectStatistics(b.dataset.stats);
+    }
+
+    if (b.dataset.sort !== undefined) {
+      sortStatistics(Number(b.dataset.sort));
+    }
+
+  });
+
+  byId('refresh-button').addEventListener(
+    'click',
+    loadTeamData
+  );
+
+  byId('roster-search').addEventListener(
+    'input',
+    renderRoster
+  );
+
+  byId('position-filter').addEventListener(
+    'change',
+    renderRoster
+  );
+
+  byId('stats-search').addEventListener(
+    'input',
+    renderStatistics
+  );
+
+  renderFormationButtons();
+
+  loadTeamData();
 
 }
 
+/* START APPLICATION */
 
-/* Start immediately when the HTML is ready */
-
-if (document.readyState === "loading") {
+if (document.readyState === 'loading') {
 
   document.addEventListener(
-    "DOMContentLoaded",
+    'DOMContentLoaded',
     initialiseApp
   );
 
