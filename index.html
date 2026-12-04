@@ -9,7 +9,7 @@
   <title>South Newcastle Bombers | Team Hub</title>
 
   <link rel="icon" href="South%20Newcastle%20Bombers%20Logo.png">
-  <link rel="stylesheet" href="./style.css?v=2027.3">
+  <link rel="stylesheet" href="./style.css?v=2027.5">
 </head>
 
 <body>
@@ -35,7 +35,7 @@
     </div>
   </header>
 
-  <!-- MAIN NAVIGATION -->
+  <!-- NAVIGATION -->
 
   <nav class="main-nav" aria-label="Main navigation">
     <a href="#home" class="nav-button active">Home</a>
@@ -47,7 +47,7 @@
 
   <main class="container">
 
-    <!-- CONNECTION STATUS -->
+    <!-- DATABASE CONNECTION -->
 
     <div class="connection-bar">
       <div class="connection-info">
@@ -81,6 +81,7 @@
 
       <div class="next-game-card">
         <span class="eyebrow">NEXT GAME</span>
+
         <div id="next-game">
           <p>Loading upcoming fixture...</p>
         </div>
@@ -164,59 +165,112 @@
 
       <div class="page-heading">
         <h2>Depth Chart</h2>
-        <p>Select a unit and formation to view assignments.</p>
+        <p>View formations or find your individual assignments.</p>
       </div>
 
-      <div class="control-label">Select Unit</div>
+      <!-- PLAYER SEARCH -->
 
-      <div class="selector-group" id="unit-buttons">
+      <div class="depth-search-card">
 
-        <button type="button" class="selector-button active"
-          data-unit="offence" aria-pressed="true">
-          Offence
-        </button>
+        <h3>Find Your Assignments</h3>
 
-        <button type="button" class="selector-button"
-          data-unit="defence" aria-pressed="false">
-          Defence
-        </button>
+        <p>
+          Search your name or jersey number to find your
+          position across all formations.
+        </p>
 
-        <button type="button" class="selector-button"
-          data-unit="specialTeams" aria-pressed="false">
-          Special Teams
-        </button>
+        <div class="depth-search-controls">
 
-      </div>
+          <input
+            type="search"
+            id="depth-search"
+            class="search-input"
+            placeholder="Search player name or jersey..."
+            aria-label="Search depth chart"
+            autocomplete="off">
 
-      <div class="control-label">Select Formation</div>
+          <button
+            type="button"
+            id="clear-depth-search"
+            class="clear-search-button">
+            Clear
+          </button>
 
-      <div id="formation-buttons" class="selector-group"></div>
-
-      <div class="depth-legend">
-
-        <span>
-          <i class="legend-dot first-string"></i>
-          1st String
-        </span>
-
-        <span>
-          <i class="legend-dot second-string"></i>
-          2nd String
-        </span>
-
-        <span>
-          <i class="legend-dot third-string"></i>
-          3rd String
-        </span>
+        </div>
 
       </div>
 
-      <h3 id="formation-title" class="formation-title">
-        11 Personnel
-      </h3>
+      <!-- PLAYER SEARCH RESULTS -->
 
-      <div id="depth-chart-content" class="depth-chart-grid">
-        <p class="empty-state">Loading formations...</p>
+      <div id="depth-search-results" hidden>
+
+        <h3 class="formation-title">Player Assignments</h3>
+
+        <p id="depth-search-count"
+          class="result-count"
+          aria-live="polite">
+        </p>
+
+        <div id="depth-search-content"></div>
+
+      </div>
+
+      <!-- NORMAL FORMATION VIEW -->
+
+      <div id="formation-browser">
+
+        <div class="control-label">Select Unit</div>
+
+        <div class="selector-group" id="unit-buttons">
+
+          <button type="button" class="selector-button active"
+            data-unit="offence" aria-pressed="true">
+            Offence
+          </button>
+
+          <button type="button" class="selector-button"
+            data-unit="defence" aria-pressed="false">
+            Defence
+          </button>
+
+          <button type="button" class="selector-button"
+            data-unit="specialTeams" aria-pressed="false">
+            Special Teams
+          </button>
+
+        </div>
+
+        <div class="control-label">Select Formation</div>
+
+        <div id="formation-buttons" class="selector-group"></div>
+
+        <div class="depth-legend">
+
+          <span>
+            <i class="legend-dot first-string"></i>
+            1st String
+          </span>
+
+          <span>
+            <i class="legend-dot second-string"></i>
+            2nd String
+          </span>
+
+          <span>
+            <i class="legend-dot third-string"></i>
+            3rd String
+          </span>
+
+        </div>
+
+        <h3 id="formation-title" class="formation-title">
+          11 Personnel
+        </h3>
+
+        <div id="depth-chart-content" class="depth-chart-grid">
+          <p class="empty-state">Loading formations...</p>
+        </div>
+
       </div>
 
     </section>
@@ -319,20 +373,59 @@
 
   </main>
 
-  <!-- FOOTER -->
+  <!-- FOOTER WITH SPONSOR LOGOS -->
 
   <footer class="site-footer">
-    <strong>South Newcastle Bombers AFC</strong>
-    <p>Official Team Hub</p>
-    <p id="last-updated">Last retrieved: &mdash;</p>
-    <p class="footer-note">
-      Team information is sourced from the club database.
-    </p>
+
+    <div class="footer-inner">
+
+      <!-- LEFT SPONSOR -->
+
+      <div class="footer-sponsor sponsor-left">
+
+        <img
+          src="./sponsor-left.png"
+          alt="Club Sponsor"
+          class="sponsor-logo"
+          onerror="this.hidden = true">
+
+      </div>
+
+      <!-- CENTRE INFORMATION -->
+
+      <div class="footer-info">
+
+        <strong>South Newcastle Bombers AFC</strong>
+
+        <p>Official Team Hub</p>
+
+        <p id="last-updated">
+          Last retrieved: &mdash;
+        </p>
+
+        <p class="footer-note">
+          Team information is sourced from the club database.
+        </p>
+
+      </div>
+
+      <!-- RIGHT SPONSOR -->
+
+      <div class="footer-sponsor sponsor-right">
+
+        <img
+          src="./sponsor-right.png"
+          alt="Club Sponsor"
+          class="sponsor-logo"
+          onerror="this.hidden = true">
+
+      </div>
+
+    </div>
+
   </footer>
 
-  <!-- LOAD JAVASCRIPT -->
-
-  <script src="./app.js?v=2027.3"></script>
+  <script src="./app.js?v=2027.5"></script>
 
 </body>
 </html>
