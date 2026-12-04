@@ -1,17 +1,21 @@
 
-/* =========================================
+/* ==================================================
    SOUTH NEWCASTLE BOMBERS AFC
    2027 TEAM HUB
-   ========================================= */
+   COMPLETE APPLICATION
+   VERSION 2027.7
+   ================================================== */
 
 'use strict';
 
-/* API CONFIGURATION */
+/* ==================================================
+   API CONFIGURATION
+   ================================================== */
 
 const API_URL =
   'https://script.google.com/macros/s/AKfycbwmlsH0I-xkY-6d_tKV3WFhsXzlOKX9pLnAjYIbEW2nBdNe3ezOhUqEOHYyeivpqbrI/exec';
 
-/* FORMATION CONFIGURATION */
+/* FORMATIONS */
 
 const FORMATION_GROUPS = {
   offence: [
@@ -54,8 +58,6 @@ const STRING_CLASSES = [
   'third-string'
 ];
 
-/* STATISTICS CONFIGURATION */
-
 const STATS_LABELS = {
   statsPassing: 'Passing',
   statsRushing: 'Rushing',
@@ -74,36 +76,40 @@ let sortColumn = -1;
 let sortDirection = 'desc';
 let loading = false;
 
-/* HELPER FUNCTIONS */
+/* ==================================================
+   GENERAL HELPER FUNCTIONS
+   ================================================== */
 
 const byId = id => document.getElementById(id);
 
-const hasValue = v =>
-  v !== null &&
-  v !== undefined &&
-  String(v).trim() !== '';
+const hasValue = value =>
+  value !== null &&
+  value !== undefined &&
+  String(value).trim() !== '';
 
-const escapeHTML = v =>
-  String(v ?? '').replace(/[&<>"']/g, c => ({
+const escapeHTML = value =>
+  String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
     '"': '&quot;',
     "'": '&#39;'
-  }[c]));
+  }[character]));
 
-const displayValue = (v, fallback = '—') =>
-  escapeHTML(hasValue(v) ? v : fallback);
+const displayValue = (value, fallback = '—') =>
+  escapeHTML(hasValue(value) ? value : fallback);
 
-const normalise = v =>
-  String(v ?? '')
+const normalise = value =>
+  String(value ?? '')
     .trim()
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]/g, '');
 
 const findColumn = (headers, name) =>
   headers.findIndex(
-    h => normalise(h) === normalise(name)
+    header => normalise(header) === normalise(name)
   );
 
 const getCell = (headers, row, name) =>
@@ -122,10 +128,10 @@ function readTable(data) {
   return Array.isArray(data) && Array.isArray(data[0])
     ? {
         headers: data[0].map(
-          v => String(v ?? '').trim()
+          value => String(value ?? '').trim()
         ),
         rows: data.slice(1).filter(
-          r => Array.isArray(r) && r.some(hasValue)
+          row => Array.isArray(row) && row.some(hasValue)
         )
       }
     : {
@@ -135,7 +141,360 @@ function readTable(data) {
 
 }
 
-/* MAIN NAVIGATION */
+/* ==================================================
+   ADDITIONAL WEBSITE STYLING
+   ================================================== */
+
+function installFeatureStyles() {
+
+  if (byId('team-hub-feature-styles')) return;
+
+  const style = document.createElement('style');
+
+  style.id = 'team-hub-feature-styles';
+
+  style.textContent = `
+
+    /* SEASON RECORD */
+
+    .season-record-card {
+      background: #FFFFFF;
+      border: 1px solid #DCE4EC;
+      border-top: 4px solid #0080C6;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+
+    .season-record-card h3 {
+      color: #0080C6;
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .season-record-grid {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 12px;
+    }
+
+    .record-item {
+      padding: 20px 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .record-number {
+      display: block;
+      font-size: 34px;
+      font-weight: bold;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .record-label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .record-wins {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .record-losses {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .record-ties {
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    .record-positive {
+      background: #E6F3FF;
+      color: #0080C6;
+    }
+
+    .record-negative {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .record-neutral {
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    .record-summary {
+      color: #64748B;
+      font-size: 13px;
+      text-align: center;
+      margin: 15px 0 0;
+    }
+
+    /* DEPTH CHART FILTERS */
+
+    .depth-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .depth-filter-field label {
+      display: block;
+      color: #64748B;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .depth-filter-field select {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .depth-filter-count {
+      color: #64748B;
+      font-size: 12px;
+      margin: 12px 0 0;
+    }
+
+    /* PLAYER AVAILABILITY BADGES */
+
+    .depth-player-status,
+    .player-status {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: bold;
+      border: 1px solid #CBD5E1;
+      border-radius: 20px;
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    .depth-player-status.active,
+    .player-status.active {
+      background: #DCFCE7;
+      color: #166534;
+      border-color: #86EFAC;
+    }
+
+    .depth-player-status.injured,
+    .player-status.injured {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-color: #FCA5A5;
+    }
+
+    .depth-player-status.unavailable,
+    .player-status.unavailable {
+      background: #FEF3C7;
+      color: #A16207;
+      border-color: #FCD34D;
+    }
+
+    .depth-player-status.unknown,
+    .player-status.unknown {
+      background: #F1F5F9;
+      color: #475569;
+      border-color: #CBD5E1;
+    }
+
+    /* GAME RESULT BADGES */
+
+    .game-status.win {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .game-status.loss {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    .game-status.tie {
+      background: #F1F5F9;
+      color: #475569;
+    }
+
+    /* MOBILE RESPONSIVENESS */
+
+    @media (max-width: 600px) {
+
+      .season-record-card {
+        padding: 15px;
+      }
+
+      .season-record-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 10px;
+      }
+
+      .record-number {
+        font-size: 28px;
+      }
+
+      .record-label {
+        font-size: 12px;
+      }
+
+      .record-item {
+        padding: 15px 8px;
+      }
+
+      .depth-filter-grid {
+        gap: 8px;
+      }
+
+      .depth-filter-field select {
+        font-size: 12px;
+        padding: 10px 8px;
+      }
+
+    }
+
+  `;
+
+  document.head.appendChild(style);
+
+}
+
+/* ==================================================
+   AUTOMATIC PAGE CONTROLS
+   ================================================== */
+
+function availabilityOptions() {
+
+  return `
+    <option value="">All Statuses</option>
+    <option value="active">Available</option>
+    <option value="unavailable">Unavailable</option>
+    <option value="injured">Injured</option>
+    <option value="unknown">Unknown</option>
+  `;
+
+}
+
+function installNewControls() {
+
+  /* SEASON RECORD */
+
+  if (!byId('season-record')) {
+
+    const record = document.createElement('div');
+
+    record.id = 'season-record';
+    record.className = 'season-record-card';
+
+    record.innerHTML = `
+      <h3>Season Record</h3>
+      <p class="record-summary">
+        Loading season record...
+      </p>
+    `;
+
+    byId('schedule-content').before(record);
+
+  }
+
+  /* DEPTH CHART FILTERS */
+
+  if (!byId('depth-position-filter')) {
+
+    const filters = document.createElement('div');
+
+    filters.className = 'depth-filter-grid';
+
+    filters.innerHTML = `
+
+      <div class="depth-filter-field">
+
+        <label for="depth-position-filter">
+          Position
+        </label>
+
+        <select
+          id="depth-position-filter"
+          class="filter-select">
+
+          <option value="">All Positions</option>
+
+        </select>
+
+      </div>
+
+      <div class="depth-filter-field">
+
+        <label for="depth-availability-filter">
+          Availability
+        </label>
+
+        <select
+          id="depth-availability-filter"
+          class="filter-select">
+
+          ${availabilityOptions()}
+
+        </select>
+
+      </div>
+
+    `;
+
+    const count = document.createElement('p');
+
+    count.id = 'depth-filter-count';
+    count.className = 'depth-filter-count';
+
+    const searchCard =
+      document.querySelector('.depth-search-card');
+
+    if (searchCard) {
+
+      searchCard.appendChild(filters);
+      searchCard.appendChild(count);
+
+    } else {
+
+      byId('formation-title').before(filters);
+      filters.after(count);
+
+    }
+
+  }
+
+  /* ROSTER AVAILABILITY FILTER */
+
+  if (!byId('roster-availability-filter')) {
+
+    const select = document.createElement('select');
+
+    select.id = 'roster-availability-filter';
+    select.className = 'filter-select';
+
+    select.setAttribute(
+      'aria-label',
+      'Filter roster by availability'
+    );
+
+    select.innerHTML = availabilityOptions();
+
+    byId('position-filter').after(select);
+
+  }
+
+}
+
+/* ==================================================
+   MAIN NAVIGATION
+   ================================================== */
 
 function showPage(name) {
 
@@ -155,27 +514,33 @@ function showPage(name) {
     ? requested
     : 'home';
 
-  document.querySelectorAll('.page').forEach(el => {
+  document.querySelectorAll('.page').forEach(element => {
 
-    el.classList.toggle(
+    element.classList.toggle(
       'active',
-      el.id === page
+      element.id === page
     );
 
   });
 
-  document.querySelectorAll('.nav-button').forEach(el => {
+  document.querySelectorAll('.nav-button').forEach(element => {
 
     const selected =
-      (el.dataset.page ||
-        el.getAttribute('href')?.slice(1)) === page;
+      (
+        element.dataset.page ||
+        element.getAttribute('href')?.slice(1)
+      ) === page;
 
-    el.classList.toggle('active', selected);
+    element.classList.toggle('active', selected);
 
     if (selected) {
-      el.setAttribute('aria-current', 'page');
+
+      element.setAttribute('aria-current', 'page');
+
     } else {
-      el.removeAttribute('aria-current');
+
+      element.removeAttribute('aria-current');
+
     }
 
   });
@@ -186,7 +551,9 @@ function showPage(name) {
 
 }
 
-/* CONNECTION STATUS */
+/* ==================================================
+   CONNECTION STATUS
+   ================================================== */
 
 function setConnectionStatus(message, status) {
 
@@ -200,6 +567,7 @@ function setConnectionStatus(message, status) {
 function showError(message) {
 
   byId('error-message').textContent = message;
+
   byId('error-message').hidden = !message;
 
 }
@@ -228,7 +596,9 @@ function updateTimestamp() {
 
 }
 
-/* GOOGLE SHEETS API CONNECTION */
+/* ==================================================
+   GOOGLE SHEETS DATABASE CONNECTION
+   ================================================== */
 
 async function loadTeamData() {
 
@@ -269,31 +639,41 @@ async function loadTeamData() {
     );
 
     if (!response.ok) {
+
       throw new Error('HTTP ' + response.status);
+
     }
 
     const data = await response.json();
 
     if (
       !data ||
-      typeof data.formations !== 'object' ||
       !data.formations ||
+      typeof data.formations !== 'object' ||
       data.success === false
     ) {
+
       throw new Error(
+        data?.error ||
         'Unexpected response from Apps Script'
       );
+
     }
 
     teamData = data;
 
     if (data.season) {
+
       byId('season-label').textContent =
         data.season + ' TEAM HUB';
+
     }
 
     updateTimestamp();
+
     populatePositionFilter();
+    populateDepthPositionFilter();
+
     renderHome();
     renderSchedule();
     renderDepthChart();
@@ -362,11 +742,22 @@ async function loadTeamData() {
         'depth-search-content'
       ].forEach(id => {
 
-        byId(id).innerHTML = emptyState(
-          'Team data could not be loaded. Select Refresh.'
-        );
+        if (byId(id)) {
+
+          byId(id).innerHTML = emptyState(
+            'Team data could not be loaded. Select Refresh.'
+          );
+
+        }
 
       });
+
+      byId('season-record').innerHTML = `
+        <h3>Season Record</h3>
+        <p class="record-summary">
+          Season record is currently unavailable.
+        </p>
+      `;
 
     }
 
@@ -383,36 +774,65 @@ async function loadTeamData() {
 
 }
 
-/* DATE HANDLING */
+/* ==================================================
+   DATE HANDLING
+   ================================================== */
 
 function parseGameDate(value) {
 
   const text = String(value ?? '').trim();
 
   const au = text.match(
-    /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+    /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2}|\d{4})$/
   );
 
   const iso = text.match(
-    /^(\d{4})-(\d{2})-(\d{2})/
+    /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T.*)?$/
   );
 
-  if (!au && !iso) return null;
+  let year;
+  let month;
+  let day;
 
-  const [y, m, d] = (
-    au
-      ? [au[3], au[2], au[1]]
-      : iso.slice(1)
-  ).map(Number);
+  if (au) {
+
+    day = Number(au[1]);
+    month = Number(au[2]);
+    year = Number(au[3]);
+
+    if (year < 100) year += 2000;
+
+  } else if (iso) {
+
+    year = Number(iso[1]);
+    month = Number(iso[2]);
+    day = Number(iso[3]);
+
+  } else if (
+    typeof value === 'number' &&
+    value >= 30000 &&
+    value <= 100000
+  ) {
+
+    return new Date(
+      Date.UTC(1899, 11, 30) +
+      Math.floor(value) * 86400000
+    );
+
+  } else {
+
+    return null;
+
+  }
 
   const date = new Date(
-    Date.UTC(y, m - 1, d)
+    Date.UTC(year, month - 1, day)
   );
 
   return (
-    date.getUTCFullYear() === y &&
-    date.getUTCMonth() === m - 1 &&
-    date.getUTCDate() === d
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
   ) ? date : null;
 
 }
@@ -429,8 +849,8 @@ function getSydneyToday() {
     }
   ).formatToParts(new Date());
 
-  const part = t =>
-    Number(parts.find(p => p.type === t).value);
+  const part = type =>
+    Number(parts.find(item => item.type === type).value);
 
   return new Date(
     Date.UTC(
@@ -460,7 +880,72 @@ function formatGameDate(value) {
 
 }
 
-/* SCHEDULE DATA */
+/* ==================================================
+   GAME RESULT PROCESSING
+   ================================================== */
+
+function isPendingResult(value) {
+
+  const result = normalise(value);
+
+  return [
+    '',
+    'tbc',
+    'tbd',
+    'tobeconfirmed',
+    'tobedetermined',
+    'pending',
+    'upcoming',
+    'notplayed',
+    'notyetplayed',
+    'awaitingresult',
+    'na'
+  ].includes(result);
+
+}
+
+function parseGameResult(value) {
+
+  if (isPendingResult(value)) return null;
+
+  const text = String(value ?? '').trim();
+
+  const match = text.match(
+    /^(?:(?:W|L|T|D|WIN|LOSS|TIE|DRAW)\s*[:\-]?\s*)?(\d+)\s*[-–—:]\s*(\d+)(?:\s*\(?(?:W|L|T|D|WIN|LOSS|TIE|DRAW)\)?)?$/i
+  );
+
+  if (!match) return null;
+
+  const pointsFor = Number(match[1]);
+
+  const pointsAgainst = Number(match[2]);
+
+  if (
+    !Number.isSafeInteger(pointsFor) ||
+    !Number.isSafeInteger(pointsAgainst)
+  ) return null;
+
+  const differential =
+    pointsFor - pointsAgainst;
+
+  const outcome = differential > 0
+    ? 'win'
+    : differential < 0
+      ? 'loss'
+      : 'tie';
+
+  return {
+    pointsFor,
+    pointsAgainst,
+    differential,
+    outcome
+  };
+
+}
+
+/* ==================================================
+   SCHEDULE DATA
+   ================================================== */
 
 function getSchedule() {
 
@@ -478,27 +963,27 @@ function getSchedule() {
         'Arrival',
         'Kickoff',
         'Result'
-      ].map(h => [
-        h.toLowerCase(),
-        getCell(headers, row, h)
+      ].map(header => [
+        header.toLowerCase(),
+        getCell(headers, row, header)
       ])
     )
 
-  ).filter(g =>
+  ).filter(game =>
 
-    hasValue(g.opponent) ||
-    hasValue(g.date)
+    hasValue(game.opponent) ||
+    hasValue(game.date)
 
   ).sort((a, b) => {
 
-    const x = parseGameDate(a.date);
-    const y = parseGameDate(b.date);
+    const dateA = parseGameDate(a.date);
+    const dateB = parseGameDate(b.date);
 
-    return x && y
-      ? x - y
-      : x
+    return dateA && dateB
+      ? dateA - dateB
+      : dateA
         ? -1
-        : y
+        : dateB
           ? 1
           : String(a.week).localeCompare(
               String(b.week),
@@ -512,30 +997,227 @@ function getSchedule() {
 
 function weekLabel(week) {
 
-  return !hasValue(week)
-    ? 'Fixture'
-    : /^week\b/i.test(String(week))
-      ? String(week)
-      : 'Week ' + week;
+  if (!hasValue(week)) return 'Fixture';
+
+  const value = String(week).trim();
+
+  const key = normalise(value);
+
+  if (key === 'gf' || key === 'grandfinal') {
+
+    return 'Grand Final';
+
+  }
+
+  if (key === 'sf' || key === 'semifinal') {
+
+    return 'Semi Final';
+
+  }
+
+  if (key === 'pf' || key === 'preliminaryfinal') {
+
+    return 'Preliminary Final';
+
+  }
+
+  return /^week\b/i.test(value)
+    ? value
+    : 'Week ' + value;
 
 }
 
-/* HOME PAGE */
+/* ==================================================
+   AUTOMATIC SEASON RECORD
+   ================================================== */
+
+function calculateSeasonRecord() {
+
+  const record = {
+    wins: 0,
+    losses: 0,
+    ties: 0,
+    played: 0,
+    pointsFor: 0,
+    pointsAgainst: 0,
+    differential: 0,
+    unrecognisedResults: 0
+  };
+
+  getSchedule().forEach(game => {
+
+    const result = parseGameResult(game.result);
+
+    if (!result) {
+
+      if (!isPendingResult(game.result)) {
+
+        record.unrecognisedResults++;
+
+      }
+
+      return;
+
+    }
+
+    record.played++;
+
+    record.pointsFor += result.pointsFor;
+
+    record.pointsAgainst += result.pointsAgainst;
+
+    if (result.outcome === 'win') {
+
+      record.wins++;
+
+    } else if (result.outcome === 'loss') {
+
+      record.losses++;
+
+    } else {
+
+      record.ties++;
+
+    }
+
+  });
+
+  record.differential =
+    record.pointsFor - record.pointsAgainst;
+
+  return record;
+
+}
+
+function renderSeasonRecord() {
+
+  if (!teamData) return;
+
+  const record = calculateSeasonRecord();
+
+  const pd = record.differential;
+
+  const pdText = pd > 0
+    ? '+' + pd
+    : String(pd);
+
+  const pdClass = pd > 0
+    ? 'record-positive'
+    : pd < 0
+      ? 'record-negative'
+      : 'record-neutral';
+
+  byId('season-record').innerHTML = `
+
+    <h3>
+      ${escapeHTML(teamData.season || 2027)}
+      Season Record
+    </h3>
+
+    <div class="season-record-grid">
+
+      <div class="record-item record-wins">
+
+        <strong class="record-number">
+          ${record.wins}
+        </strong>
+
+        <span class="record-label">
+          Wins
+        </span>
+
+      </div>
+
+      <div class="record-item record-losses">
+
+        <strong class="record-number">
+          ${record.losses}
+        </strong>
+
+        <span class="record-label">
+          Losses
+        </span>
+
+      </div>
+
+      <div class="record-item record-ties">
+
+        <strong class="record-number">
+          ${record.ties}
+        </strong>
+
+        <span class="record-label">
+          Ties
+        </span>
+
+      </div>
+
+      <div class="record-item ${pdClass}">
+
+        <strong class="record-number">
+          ${pdText}
+        </strong>
+
+        <span class="record-label">
+          Point Differential
+        </span>
+
+      </div>
+
+    </div>
+
+    <p class="record-summary">
+
+      ${record.played}
+      ${record.played === 1 ? 'game' : 'games'} played
+
+      &middot;
+
+      ${record.wins}-${record.losses}-${record.ties}
+      record
+
+      &middot;
+
+      PF: ${record.pointsFor}
+
+      &middot;
+
+      PA: ${record.pointsAgainst}
+
+    </p>
+
+    ${record.unrecognisedResults
+      ? `
+        <p class="record-summary">
+          ${record.unrecognisedResults}
+          non-score result entries excluded.
+        </p>
+      `
+      : ''}
+
+  `;
+
+}
+
+/* ==================================================
+   HOME PAGE
+   ================================================== */
 
 function renderHome() {
 
   if (!teamData) return;
 
   const schedule = getSchedule();
+
   const today = getSydneyToday();
 
-  const next = schedule.find(g => {
+  const next = schedule.find(game => {
 
-    const d = parseGameDate(g.date);
+    const date = parseGameDate(game.date);
 
-    return d &&
-      d >= today &&
-      !hasValue(g.result);
+    return date &&
+      date >= today &&
+      isPendingResult(game.result);
 
   });
 
@@ -548,8 +1230,8 @@ function renderHome() {
   byId('formation-count').textContent =
     Object.values(FORMATION_GROUPS)
       .flat()
-      .filter(n =>
-        readTable(getFormationData(n)).rows.length
+      .filter(name =>
+        readTable(getFormationData(name)).rows.length
       ).length;
 
   byId('next-game').innerHTML = next
@@ -560,19 +1242,25 @@ function renderHome() {
 
       <p>
         ${escapeHTML(weekLabel(next.week))}
-        ·
+        &middot;
         ${escapeHTML(formatGameDate(next.date))}
       </p>
 
       <div class="next-game-details">
 
         ${['Location', 'Arrival', 'Kickoff']
-          .map(h => `
+          .map(heading => `
             <div class="next-game-detail">
-              <span>${h}</span>
+
+              <span>${heading}</span>
+
               <strong>
-                ${displayValue(next[h.toLowerCase()], 'TBC')}
+                ${displayValue(
+                  next[heading.toLowerCase()],
+                  'TBC'
+                )}
               </strong>
+
             </div>
           `).join('')}
 
@@ -588,13 +1276,18 @@ function renderHome() {
 
 }
 
-/* SCHEDULE PAGE */
+/* ==================================================
+   SCHEDULE PAGE
+   ================================================== */
 
 function renderSchedule() {
 
   if (!teamData) return;
 
+  renderSeasonRecord();
+
   const schedule = getSchedule();
+
   const today = getSydneyToday();
 
   byId('schedule-content').innerHTML =
@@ -602,21 +1295,50 @@ function renderSchedule() {
       ? `
         <div class="schedule-grid">
 
-          ${schedule.map(g => {
+          ${schedule.map(game => {
 
-            const d = parseGameDate(g.date);
+            const date = parseGameDate(game.date);
 
-            const completed = hasValue(g.result);
+            const result =
+              parseGameResult(game.result);
 
-            const status = completed
-              ? 'Result published'
-              : !d
-                ? 'Date TBC'
-                : d < today
-                  ? 'Awaiting result'
-                  : +d === +today
-                    ? 'Game day'
-                    : 'Upcoming';
+            const pending =
+              isPendingResult(game.result);
+
+            let status = 'Date TBC';
+
+            let resultClass = '';
+
+            if (result) {
+
+              resultClass = result.outcome;
+
+              status = result.outcome === 'win'
+                ? 'Win'
+                : result.outcome === 'loss'
+                  ? 'Loss'
+                  : 'Tie';
+
+            } else if (!pending) {
+
+              status = 'Result / status entered';
+
+            } else if (date && date < today) {
+
+              status = 'Awaiting result';
+
+            } else if (
+              date &&
+              +date === +today
+            ) {
+
+              status = 'Game day';
+
+            } else if (date) {
+
+              status = 'Upcoming';
+
+            }
 
             return `
 
@@ -625,53 +1347,75 @@ function renderSchedule() {
                 <div class="schedule-card-header">
 
                   <span class="week-label">
-                    ${escapeHTML(weekLabel(g.week))}
+                    ${escapeHTML(weekLabel(game.week))}
                   </span>
 
-                  <span class="game-status ${completed ? 'completed' : ''}">
+                  <span class="game-status ${resultClass}">
                     ${status}
                   </span>
 
                 </div>
 
                 <h3>
-                  vs ${displayValue(g.opponent, 'Opponent TBC')}
+                  vs ${displayValue(
+                    game.opponent,
+                    'Opponent TBC'
+                  )}
                 </h3>
 
                 <p>
-                  ${escapeHTML(formatGameDate(g.date))}
+                  ${escapeHTML(formatGameDate(game.date))}
                 </p>
 
                 <p>
                   <strong>Location:</strong>
-                  ${displayValue(g.location, 'TBC')}
+                  ${displayValue(game.location, 'TBC')}
                 </p>
 
                 <div class="fixture-times">
 
                   <div>
+
                     <span>Arrival</span>
+
                     <strong>
-                      ${displayValue(g.arrival, 'TBC')}
+                      ${displayValue(game.arrival, 'TBC')}
                     </strong>
+
                   </div>
 
                   <div>
+
                     <span>Kickoff</span>
+
                     <strong>
-                      ${displayValue(g.kickoff, 'TBC')}
+                      ${displayValue(game.kickoff, 'TBC')}
                     </strong>
+
                   </div>
 
                 </div>
 
-                ${completed
+                ${result
                   ? `
                     <div class="fixture-result">
-                      Result: ${escapeHTML(g.result)}
+
+                      Result:
+                      ${result.pointsFor}-${result.pointsAgainst}
+
+                      &middot;
+
+                      ${status}
+
                     </div>
                   `
-                  : ''}
+                  : !pending
+                    ? `
+                      <div class="fixture-result">
+                        ${escapeHTML(game.result)}
+                      </div>
+                    `
+                    : ''}
 
               </article>
 
@@ -687,164 +1431,9 @@ function renderSchedule() {
 
 }
 
-/* DEPTH CHART DATA */
-
-function getFormationData(name) {
-
-  const f = teamData?.formations || {};
-
-  return name === 'PATFG'
-    ? (
-        f.PATFG?.length
-          ? f.PATFG
-          : f['PAT/FG'] || []
-      )
-    : f[name] || [];
-
-}
-
-/* BUTTON SELECTION */
-
-function selectButtons(selector, key, value) {
-
-  document.querySelectorAll(selector).forEach(b => {
-
-    const selected = b.dataset[key] === value;
-
-    b.classList.toggle('active', selected);
-
-    b.setAttribute(
-      'aria-pressed',
-      String(selected)
-    );
-
-  });
-
-}
-
-/* UNIT SELECTION */
-
-function selectUnit(unit) {
-
-  if (!Object.prototype.hasOwnProperty.call(
-    FORMATION_GROUPS, unit
-  )) return;
-
-  activeUnit = unit;
-
-  activeFormation = FORMATION_GROUPS[unit][0];
-
-  selectButtons(
-    '[data-unit]',
-    'unit',
-    unit
-  );
-
-  renderFormationButtons();
-  renderDepthChart();
-
-}
-
-/* FORMATION BUTTONS */
-
-function renderFormationButtons() {
-
-  byId('formation-buttons').innerHTML =
-    FORMATION_GROUPS[activeUnit].map(n => `
-
-      <button
-        type="button"
-        class="selector-button ${n === activeFormation ? 'active' : ''}"
-        data-formation="${escapeHTML(n)}"
-        aria-pressed="${n === activeFormation}">
-
-        ${escapeHTML(formationLabel(n))}
-
-      </button>
-
-    `).join('');
-
-}
-
-function selectFormation(name) {
-
-  if (!FORMATION_GROUPS[activeUnit].includes(name)) {
-    return;
-  }
-
-  activeFormation = name;
-
-  renderFormationButtons();
-  renderDepthChart();
-
-}
-
-/* RENDER DEPTH CHART */
-
-function renderDepthChart() {
-
-  byId('formation-title').textContent =
-    formationLabel(activeFormation);
-
-  if (!teamData) return;
-
-  const { headers, rows } =
-    readTable(getFormationData(activeFormation));
-
-  const positions = rows.filter(row =>
-
-    hasValue(
-      getCell(headers, row, 'Position')
-    )
-
-  );
-
-  byId('depth-chart-content').innerHTML =
-    positions.length
-      ? positions.map(row => `
-
-        <article class="position-card">
-
-          <div class="position-heading">
-
-            ${displayValue(
-              getCell(headers, row, 'Position')
-            )}
-
-          </div>
-
-          ${STRING_LABELS.map((h, i) => {
-
-            const v = getCell(headers, row, h);
-
-            return `
-
-              <div class="string-row ${STRING_CLASSES[i]}">
-
-                <span class="string-label">
-                  ${h}
-                </span>
-
-                <span class="player-name ${hasValue(v) ? '' : 'unassigned'}">
-                  ${displayValue(v)}
-                </span>
-
-              </div>
-
-            `;
-
-          }).join('')}
-
-        </article>
-
-      `).join('')
-      : emptyState(
-          'No depth chart has been published for this formation.'
-        );
-
-}
-
-/* ROSTER DATA */
+/* ==================================================
+   ROSTER DATA
+   ================================================== */
 
 function getRosterPlayers() {
 
@@ -866,9 +1455,7 @@ function getRosterPlayers() {
       getCell(headers, row, 'Last Name')
     ].filter(hasValue).join(' ').trim(),
 
-    jersey: getCell(
-      headers, row, 'Jersey'
-    ),
+    jersey: getCell(headers, row, 'Jersey'),
 
     primary: String(
       getCell(headers, row, 'Primary Position')
@@ -878,13 +1465,11 @@ function getRosterPlayers() {
       getCell(headers, row, 'Secondary Position')
     ).trim(),
 
-    status: getCell(
-      headers, row, 'Status'
-    )
+    status: getCell(headers, row, 'Status')
 
-  })).filter(p =>
+  })).filter(player =>
 
-    hasValue(p.name)
+    hasValue(player.name)
 
   ).sort((a, b) =>
 
@@ -900,11 +1485,51 @@ function getRosterPlayers() {
 
 }
 
-/* =========================================
-   DEPTH CHART PLAYER SEARCH
-   ========================================= */
+/* ==================================================
+   PLAYER AVAILABILITY
+   ================================================== */
 
-/* Create full-name and abbreviated-name aliases */
+function statusClass(value) {
+
+  const status = normalise(value);
+
+  if (
+    status === 'active' ||
+    status === 'available'
+  ) {
+
+    return 'active';
+
+  }
+
+  if (status === 'injured') {
+
+    return 'injured';
+
+  }
+
+  if (status === 'unavailable') {
+
+    return 'unavailable';
+
+  }
+
+  return 'unknown';
+
+}
+
+function availabilityLabel(status) {
+
+  const labels = {
+    active: 'Available',
+    injured: 'Injured',
+    unavailable: 'Unavailable',
+    unknown: 'Unknown'
+  };
+
+  return labels[status] || 'Unknown';
+
+}
 
 function playerAliases(player) {
 
@@ -913,7 +1538,9 @@ function playerAliases(player) {
   if (player.first && player.last) {
 
     aliases.push(
-      player.first.charAt(0) + '. ' + player.last
+      player.first.charAt(0) +
+      '. ' +
+      player.last
     );
 
   }
@@ -924,7 +1551,347 @@ function playerAliases(player) {
 
 }
 
-/* Find roster players matching a search */
+function findRosterPlayer(assignedName) {
+
+  const name = normalise(assignedName);
+
+  if (!name) return null;
+
+  const roster = getRosterPlayers();
+
+  const exactMatches = roster.filter(player =>
+    normalise(player.name) === name
+  );
+
+  if (exactMatches.length === 1) {
+
+    return exactMatches[0];
+
+  }
+
+  if (exactMatches.length > 1) {
+
+    return null;
+
+  }
+
+  const aliases = roster.filter(player =>
+    playerAliases(player).includes(name)
+  );
+
+  return aliases.length === 1
+    ? aliases[0]
+    : null;
+
+}
+
+function getAssignmentStatus(name) {
+
+  const player = findRosterPlayer(name);
+
+  return player
+    ? statusClass(player.status)
+    : 'unknown';
+
+}
+
+function availabilityMatches(status, selected) {
+
+  return !selected || status === selected;
+
+}
+
+function renderAvailabilityBadge(status) {
+
+  return `
+    <span class="depth-player-status ${status}">
+      ${availabilityLabel(status)}
+    </span>
+  `;
+
+}
+
+/* ==================================================
+   DEPTH CHART CONFIGURATION
+   ================================================== */
+
+function getFormationData(name) {
+
+  const formations =
+    teamData?.formations || {};
+
+  return name === 'PATFG'
+    ? (
+        formations.PATFG?.length
+          ? formations.PATFG
+          : formations['PAT/FG'] || []
+      )
+    : formations[name] || [];
+
+}
+
+function selectButtons(selector, key, value) {
+
+  document.querySelectorAll(selector).forEach(button => {
+
+    const selected = button.dataset[key] === value;
+
+    button.classList.toggle('active', selected);
+
+    button.setAttribute(
+      'aria-pressed',
+      String(selected)
+    );
+
+  });
+
+}
+
+function selectUnit(unit) {
+
+  if (!Object.prototype.hasOwnProperty.call(
+    FORMATION_GROUPS,
+    unit
+  )) return;
+
+  activeUnit = unit;
+
+  activeFormation =
+    FORMATION_GROUPS[unit][0];
+
+  selectButtons(
+    '[data-unit]',
+    'unit',
+    unit
+  );
+
+  renderFormationButtons();
+
+  renderDepthChart();
+
+}
+
+function renderFormationButtons() {
+
+  byId('formation-buttons').innerHTML =
+    FORMATION_GROUPS[activeUnit].map(name => `
+
+      <button
+        type="button"
+        class="selector-button ${name === activeFormation ? 'active' : ''}"
+        data-formation="${escapeHTML(name)}"
+        aria-pressed="${name === activeFormation}">
+
+        ${escapeHTML(formationLabel(name))}
+
+      </button>
+
+    `).join('');
+
+}
+
+function selectFormation(name) {
+
+  if (!FORMATION_GROUPS[activeUnit].includes(name)) {
+
+    return;
+
+  }
+
+  activeFormation = name;
+
+  renderFormationButtons();
+
+  renderDepthChart();
+
+}
+
+/* ==================================================
+   DEPTH CHART POSITION FILTER
+   ================================================== */
+
+function populateDepthPositionFilter() {
+
+  const select =
+    byId('depth-position-filter');
+
+  const previous = select.value;
+
+  const positions = new Set();
+
+  Object.values(FORMATION_GROUPS)
+    .flat()
+    .forEach(formation => {
+
+      const { headers, rows } =
+        readTable(getFormationData(formation));
+
+      rows.forEach(row => {
+
+        const position = String(
+          getCell(headers, row, 'Position')
+        ).trim();
+
+        if (position) {
+
+          positions.add(position);
+
+        }
+
+      });
+
+    });
+
+  const sorted = [...positions].sort((a, b) =>
+
+    a.localeCompare(
+      b,
+      undefined,
+      { numeric: true }
+    )
+
+  );
+
+  select.innerHTML =
+    '<option value="">All Positions</option>' +
+
+    sorted.map(position => `
+
+      <option value="${escapeHTML(position)}">
+
+        ${escapeHTML(position)}
+
+      </option>
+
+    `).join('');
+
+  if (sorted.includes(previous)) {
+
+    select.value = previous;
+
+  }
+
+}
+
+/* ==================================================
+   RENDER DEPTH CHART
+   ================================================== */
+
+function renderDepthChart() {
+
+  byId('formation-title').textContent =
+    formationLabel(activeFormation);
+
+  if (!teamData) return;
+
+  const positionFilter =
+    byId('depth-position-filter').value;
+
+  const availabilityFilter =
+    byId('depth-availability-filter').value;
+
+  const { headers, rows } =
+    readTable(getFormationData(activeFormation));
+
+  let matchedAssignments = 0;
+
+  const cards = rows.map(row => {
+
+    const position = String(
+      getCell(headers, row, 'Position')
+    ).trim();
+
+    if (!position) return '';
+
+    if (
+      positionFilter &&
+      position !== positionFilter
+    ) return '';
+
+    const strings = STRING_LABELS.map((label, index) => {
+
+      const player = getCell(headers, row, label);
+
+      const assigned = hasValue(player);
+
+      const status = assigned
+        ? getAssignmentStatus(player)
+        : 'unknown';
+
+      if (
+        availabilityFilter &&
+        (
+          !assigned ||
+          !availabilityMatches(
+            status,
+            availabilityFilter
+          )
+        )
+      ) return '';
+
+      if (assigned) matchedAssignments++;
+
+      return `
+
+        <div class="string-row ${STRING_CLASSES[index]}">
+
+          <span class="string-label">
+            ${label}
+          </span>
+
+          <span class="player-name ${assigned ? '' : 'unassigned'}">
+            ${displayValue(player)}
+          </span>
+
+          ${assigned
+            ? renderAvailabilityBadge(status)
+            : ''}
+
+        </div>
+
+      `;
+
+    }).filter(Boolean);
+
+    if (!strings.length) return '';
+
+    return `
+
+      <article class="position-card">
+
+        <div class="position-heading">
+
+          ${escapeHTML(position)}
+
+        </div>
+
+        ${strings.join('')}
+
+      </article>
+
+    `;
+
+  }).filter(Boolean);
+
+  byId('depth-chart-content').innerHTML =
+    cards.length
+      ? cards.join('')
+      : emptyState(
+          'No positions or players match the selected filters.'
+        );
+
+  byId('depth-filter-count').textContent =
+    positionFilter || availabilityFilter
+      ? matchedAssignments +
+        ' matching assignments in ' +
+        formationLabel(activeFormation)
+      : '';
+
+}
+
+/* ==================================================
+   PLAYER SEARCH ACROSS ALL FORMATIONS
+   ================================================== */
 
 function findMatchingPlayers(query) {
 
@@ -934,7 +1901,8 @@ function findMatchingPlayers(query) {
     .trim()
     .replace(/^#\s*/, '');
 
-  const isJersey = /^\d+$/.test(jerseyQuery);
+  const isJersey =
+    /^\d+$/.test(jerseyQuery);
 
   if (!search) return [];
 
@@ -960,8 +1928,6 @@ function findMatchingPlayers(query) {
 
 }
 
-/* Search every formation and every string */
-
 function getPlayerAssignments(query) {
 
   const search = normalise(query);
@@ -973,6 +1939,12 @@ function getPlayerAssignments(query) {
 
   const isJersey =
     /^#?\s*\d+$/.test(String(query).trim());
+
+  const positionFilter =
+    byId('depth-position-filter').value;
+
+  const availabilityFilter =
+    byId('depth-availability-filter').value;
 
   const matches = [];
 
@@ -986,10 +1958,16 @@ function getPlayerAssignments(query) {
 
         rows.forEach(row => {
 
-          const position =
-            getCell(headers, row, 'Position');
+          const position = String(
+            getCell(headers, row, 'Position')
+          ).trim();
 
-          if (!hasValue(position)) return;
+          if (!position) return;
+
+          if (
+            positionFilter &&
+            position !== positionFilter
+          ) return;
 
           STRING_LABELS.forEach((label, index) => {
 
@@ -1003,9 +1981,21 @@ function getPlayerAssignments(query) {
 
             if (!assignedName) return;
 
+            const rosterPlayer =
+              findRosterPlayer(player);
+
+            const status = rosterPlayer
+              ? statusClass(rosterPlayer.status)
+              : 'unknown';
+
+            if (!availabilityMatches(
+              status,
+              availabilityFilter
+            )) return;
+
             const linkedPlayers =
-              matchingPlayers.filter(p =>
-                playerAliases(p).includes(
+              matchingPlayers.filter(player =>
+                playerAliases(player).includes(
                   assignedName
                 )
               );
@@ -1018,10 +2008,16 @@ function getPlayerAssignments(query) {
               linkedPlayers.length === 0
             ) return;
 
-            const matchedPlayer =
-              linkedPlayers.length === 1
-                ? linkedPlayers[0]
-                : null;
+            if (isJersey && !rosterPlayer) return;
+
+            if (
+              isJersey &&
+              !linkedPlayers.some(player =>
+                player.name === rosterPlayer.name &&
+                String(player.jersey) ===
+                  String(rosterPlayer.jersey)
+              )
+            ) return;
 
             matches.push({
 
@@ -1031,9 +2027,11 @@ function getPlayerAssignments(query) {
 
               position: position,
 
-              player: matchedPlayer
-                ? matchedPlayer.name
+              player: rosterPlayer
+                ? rosterPlayer.name
                 : player,
+
+              status: status,
 
               string: label,
 
@@ -1054,14 +2052,17 @@ function getPlayerAssignments(query) {
 
 }
 
-/* Render search results by unit */
+/* ==================================================
+   RENDER PLAYER SEARCH
+   ================================================== */
 
 function renderDepthSearch() {
 
   const query =
     byId('depth-search').value.trim();
 
-  const searching = query.length > 0;
+  const searching =
+    query.length > 0;
 
   byId('formation-browser').hidden =
     searching;
@@ -1072,11 +2073,14 @@ function renderDepthSearch() {
   if (!searching) {
 
     byId('depth-search-content').innerHTML = '';
+
     byId('depth-search-count').textContent = '';
 
     return;
 
   }
+
+  byId('depth-filter-count').textContent = '';
 
   if (!teamData) {
 
@@ -1091,21 +2095,12 @@ function renderDepthSearch() {
 
   }
 
-  if (!normalise(query)) {
-
-    byId('depth-search-count').textContent = '';
-
-    byId('depth-search-content').innerHTML =
-      emptyState(
-        'Enter a player name or jersey number.'
-      );
-
-    return;
-
-  }
-
   const assignments =
     getPlayerAssignments(query);
+
+  const formationCount = new Set(
+    assignments.map(assignment => assignment.formation)
+  ).size;
 
   byId('depth-search-count').textContent =
     assignments.length +
@@ -1115,16 +2110,18 @@ function renderDepthSearch() {
         : ' assignments found'
     ) +
     ' across ' +
-    new Set(
-      assignments.map(a => a.formation)
-    ).size +
-    ' formations';
+    formationCount +
+    (
+      formationCount === 1
+        ? ' formation'
+        : ' formations'
+    );
 
   if (!assignments.length) {
 
     byId('depth-search-content').innerHTML =
       emptyState(
-        'No assignments found. Try your surname, abbreviated name or jersey number.'
+        'No assignments match your search and filters.'
       );
 
     return;
@@ -1136,7 +2133,7 @@ function renderDepthSearch() {
       .map(unit => {
 
         const results = assignments.filter(
-          a => a.unit === unit
+          assignment => assignment.unit === unit
         );
 
         if (!results.length) return '';
@@ -1146,34 +2143,53 @@ function renderDepthSearch() {
           <div class="assignment-group">
 
             <h4 class="assignment-group-heading">
+
               ${UNIT_LABELS[unit]}
+
             </h4>
 
-            ${results.map(a => `
+            ${results.map(assignment => `
 
               <div class="assignment-row">
 
                 <div class="assignment-info">
 
                   <div class="assignment-formation">
+
                     ${escapeHTML(
-                      formationLabel(a.formation)
+                      formationLabel(
+                        assignment.formation
+                      )
                     )}
+
                   </div>
 
                   <div class="assignment-player">
-                    ${escapeHTML(a.player)}
+
+                    ${escapeHTML(assignment.player)}
+
                   </div>
 
                   <div class="assignment-position">
-                    Position: ${displayValue(a.position)}
+
+                    Position:
+                    ${displayValue(assignment.position)}
+
+                  </div>
+
+                  <div>
+
+                    ${renderAvailabilityBadge(
+                      assignment.status
+                    )}
+
                   </div>
 
                   <button
                     type="button"
                     class="assignment-open"
-                    data-open-unit="${escapeHTML(a.unit)}"
-                    data-open-formation="${escapeHTML(a.formation)}">
+                    data-open-unit="${escapeHTML(assignment.unit)}"
+                    data-open-formation="${escapeHTML(assignment.formation)}">
 
                     View formation &rarr;
 
@@ -1181,8 +2197,10 @@ function renderDepthSearch() {
 
                 </div>
 
-                <span class="assignment-string ${a.stringClass}">
-                  ${a.string}
+                <span class="assignment-string ${assignment.stringClass}">
+
+                  ${assignment.string}
+
                 </span>
 
               </div>
@@ -1197,17 +2215,19 @@ function renderDepthSearch() {
 
 }
 
-/* Clear player search */
-
 function clearDepthSearch() {
 
   byId('depth-search').value = '';
 
+  byId('depth-position-filter').value = '';
+
+  byId('depth-availability-filter').value = '';
+
+  renderDepthChart();
+
   renderDepthSearch();
 
 }
-
-/* Open a formation from search results */
 
 function openAssignment(unit, formation) {
 
@@ -1224,11 +2244,22 @@ function openAssignment(unit, formation) {
 
 }
 
-/* ROSTER POSITION FILTER */
+function updateDepthFilters() {
+
+  renderDepthChart();
+
+  renderDepthSearch();
+
+}
+
+/* ==================================================
+   ROSTER POSITION FILTER
+   ================================================== */
 
 function populatePositionFilter() {
 
-  const select = byId('position-filter');
+  const select =
+    byId('position-filter');
 
   const previous = select.value;
 
@@ -1236,9 +2267,9 @@ function populatePositionFilter() {
 
     ...new Set(
       getRosterPlayers()
-        .flatMap(p => [
-          p.primary,
-          p.secondary
+        .flatMap(player => [
+          player.primary,
+          player.secondary
         ])
         .filter(hasValue)
     )
@@ -1248,37 +2279,27 @@ function populatePositionFilter() {
   select.innerHTML =
     '<option value="">All Positions</option>' +
 
-    positions.map(p => `
+    positions.map(position => `
 
-      <option value="${escapeHTML(p)}">
-        ${escapeHTML(p)}
+      <option value="${escapeHTML(position)}">
+
+        ${escapeHTML(position)}
+
       </option>
 
     `).join('');
 
   if (positions.includes(previous)) {
+
     select.value = previous;
+
   }
 
 }
 
-/* ROSTER STATUS COLOURS */
-
-function statusClass(value) {
-
-  const status = normalise(value);
-
-  return [
-    'active',
-    'injured',
-    'unavailable'
-  ].includes(status)
-    ? status
-    : '';
-
-}
-
-/* RENDER ROSTER */
+/* ==================================================
+   RENDER ROSTER
+   ================================================== */
 
 function renderRoster() {
 
@@ -1287,37 +2308,58 @@ function renderRoster() {
   const search = byId('roster-search')
     .value.trim().toLowerCase();
 
-  const position = byId('position-filter').value;
+  const position =
+    byId('position-filter').value;
 
-  const all = getRosterPlayers();
+  const availability =
+    byId('roster-availability-filter').value;
 
-  const players = all.filter(p =>
+  const allPlayers =
+    getRosterPlayers();
 
-    [
-      p.name,
-      p.jersey,
-      p.primary,
-      p.secondary,
-      p.status,
-      '#' + p.jersey
-    ].join(' ').toLowerCase().includes(search)
+  const players = allPlayers.filter(player => {
 
-    &&
+    const searchableText = [
 
-    (
+      player.name,
+      player.jersey,
+      player.primary,
+      player.secondary,
+      player.status,
+      availabilityLabel(statusClass(player.status)),
+      '#' + player.jersey
+
+    ].join(' ').toLowerCase();
+
+    const matchesSearch =
+      searchableText.includes(search);
+
+    const matchesPosition =
       !position ||
-      p.primary === position ||
-      p.secondary === position
-    )
+      player.primary === position ||
+      player.secondary === position;
 
-  );
+    const matchesAvailability =
+      availabilityMatches(
+        statusClass(player.status),
+        availability
+      );
+
+    return matchesSearch &&
+      matchesPosition &&
+      matchesAvailability;
+
+  });
 
   byId('roster-result-count').textContent =
-    players.length + ' of ' + all.length + ' players';
+    players.length +
+    ' of ' +
+    allPlayers.length +
+    ' players';
 
   byId('roster-content').innerHTML =
     players.length
-      ? players.map(p => `
+      ? players.map(player => `
 
         <article class="roster-card">
 
@@ -1325,16 +2367,19 @@ function renderRoster() {
 
             <div class="jersey-number">
 
-              ${hasValue(p.jersey)
+              ${hasValue(player.jersey)
                 ? '#' + escapeHTML(
-                    String(p.jersey).replace(/^#/, '')
+                    String(player.jersey)
+                      .replace(/^#/, '')
                   )
                 : '—'}
 
             </div>
 
             <h3>
-              ${escapeHTML(p.name)}
+
+              ${escapeHTML(player.name)}
+
             </h3>
 
           </div>
@@ -1342,18 +2387,24 @@ function renderRoster() {
           <p>Primary Position</p>
 
           <span class="position-tag">
-            ${displayValue(p.primary, 'TBC')}
+
+            ${displayValue(player.primary, 'TBC')}
+
           </span>
 
-          ${hasValue(p.secondary)
+          ${hasValue(player.secondary)
             ? `
 
               <p style="margin-top:10px">
+
                 Secondary Position
+
               </p>
 
               <span class="position-tag">
-                ${escapeHTML(p.secondary)}
+
+                ${escapeHTML(player.secondary)}
+
               </span>
 
             `
@@ -1361,8 +2412,10 @@ function renderRoster() {
 
           <div>
 
-            <span class="player-status ${statusClass(p.status)}">
-              ${displayValue(p.status, 'Status TBC')}
+            <span class="player-status ${statusClass(player.status)}">
+
+              ${displayValue(player.status, 'Status TBC')}
+
             </span>
 
           </div>
@@ -1371,23 +2424,28 @@ function renderRoster() {
 
       `).join('')
       : emptyState(
-          all.length
-            ? 'No players match your search.'
+          allPlayers.length
+            ? 'No players match your search and filters.'
             : 'No players have been added to the roster yet.'
         );
 
 }
 
-/* STATISTICS SELECTION */
+/* ==================================================
+   STATISTICS
+   ================================================== */
 
 function selectStatistics(category) {
 
   if (!Object.prototype.hasOwnProperty.call(
-    STATS_LABELS, category
+    STATS_LABELS,
+    category
   )) return;
 
   activeStats = category;
+
   sortColumn = -1;
+
   sortDirection = 'desc';
 
   selectButtons(
@@ -1402,8 +2460,6 @@ function selectStatistics(category) {
   renderStatistics();
 
 }
-
-/* STATISTICS SORTING */
 
 function sortStatistics(index) {
 
@@ -1430,10 +2486,13 @@ function sortStatistics(index) {
 function compareValues(a, b) {
 
   if (!hasValue(a) && !hasValue(b)) return 0;
+
   if (!hasValue(a)) return 1;
+
   if (!hasValue(b)) return -1;
 
   const x = Number(a);
+
   const y = Number(b);
 
   const result =
@@ -1455,11 +2514,10 @@ function compareValues(a, b) {
 
 }
 
-/* RENDER STATISTICS */
-
 function renderStatistics() {
 
-  const title = STATS_LABELS[activeStats];
+  const title =
+    STATS_LABELS[activeStats];
 
   byId('stats-title').textContent =
     title + ' Statistics';
@@ -1472,12 +2530,15 @@ function renderStatistics() {
   const search = byId('stats-search')
     .value.trim().toLowerCase();
 
-  const index = findColumn(headers, 'Player');
+  const index =
+    findColumn(headers, 'Player');
 
-  const filtered = rows.filter(r =>
+  const filtered = rows.filter(row =>
 
-    hasValue(r[index]) &&
-    String(r[index]).toLowerCase().includes(search)
+    hasValue(row[index]) &&
+    String(row[index])
+      .toLowerCase()
+      .includes(search)
 
   );
 
@@ -1487,10 +2548,12 @@ function renderStatistics() {
   ) {
 
     filtered.sort((a, b) =>
+
       compareValues(
         a[sortColumn],
         b[sortColumn]
       )
+
     );
 
   }
@@ -1508,10 +2571,10 @@ function renderStatistics() {
 
               <tr>
 
-                ${headers.map((h, i) => `
+                ${headers.map((header, index) => `
 
                   <th scope="col"
-                    aria-sort="${sortColumn === i
+                    aria-sort="${sortColumn === index
                       ? (
                           sortDirection === 'asc'
                             ? 'ascending'
@@ -1522,11 +2585,11 @@ function renderStatistics() {
                     <button
                       type="button"
                       class="sort-button"
-                      data-sort="${i}">
+                      data-sort="${index}">
 
-                      ${escapeHTML(h)}
+                      ${escapeHTML(header)}
 
-                      ${sortColumn === i
+                      ${sortColumn === index
                         ? (
                             sortDirection === 'asc'
                               ? '▲'
@@ -1546,14 +2609,16 @@ function renderStatistics() {
 
             <tbody>
 
-              ${filtered.map(r => `
+              ${filtered.map(row => `
 
                 <tr>
 
-                  ${headers.map((_, i) => `
+                  ${headers.map((_, index) => `
 
                     <td>
-                      ${displayValue(r[i])}
+
+                      ${displayValue(row[index])}
+
                     </td>
 
                   `).join('')}
@@ -1578,15 +2643,21 @@ function renderStatistics() {
 
 }
 
-/* INITIALISE TEAM HUB */
+/* ==================================================
+   INITIALISE TEAM HUB
+   ================================================== */
 
 function initialiseApp() {
 
   console.log(
-    'Bombers Team Hub — player search and sponsor update'
+    'Bombers Team Hub v2027.7'
   );
 
   showPage();
+
+  installFeatureStyles();
+
+  installNewControls();
 
   window.addEventListener(
     'hashchange',
@@ -1595,51 +2666,63 @@ function initialiseApp() {
 
   document.addEventListener('click', event => {
 
-    const b = event.target.closest('button');
+    const button = event.target.closest('button');
 
-    if (!b) return;
+    if (!button) return;
 
-    if (b.dataset.openFormation) {
+    if (button.dataset.openFormation) {
 
       openAssignment(
-        b.dataset.openUnit,
-        b.dataset.openFormation
+        button.dataset.openUnit,
+        button.dataset.openFormation
       );
 
       return;
 
     }
 
-    if (b.dataset.page) {
+    if (button.dataset.page) {
 
-      location.hash = b.dataset.page;
+      location.hash = button.dataset.page;
 
-      showPage(b.dataset.page);
+      showPage(button.dataset.page);
 
     }
 
-    if (b.dataset.unit) {
-      selectUnit(b.dataset.unit);
+    if (button.dataset.unit) {
+
+      selectUnit(button.dataset.unit);
+
     }
 
-    if (b.dataset.formation) {
-      selectFormation(b.dataset.formation);
+    if (button.dataset.formation) {
+
+      selectFormation(button.dataset.formation);
+
     }
 
-    if (b.dataset.stats) {
-      selectStatistics(b.dataset.stats);
+    if (button.dataset.stats) {
+
+      selectStatistics(button.dataset.stats);
+
     }
 
-    if (b.dataset.sort !== undefined) {
-      sortStatistics(Number(b.dataset.sort));
+    if (button.dataset.sort !== undefined) {
+
+      sortStatistics(Number(button.dataset.sort));
+
     }
 
   });
+
+  /* DATABASE REFRESH */
 
   byId('refresh-button').addEventListener(
     'click',
     loadTeamData
   );
+
+  /* ROSTER SEARCH AND FILTERS */
 
   byId('roster-search').addEventListener(
     'input',
@@ -1651,16 +2734,23 @@ function initialiseApp() {
     renderRoster
   );
 
+  byId('roster-availability-filter').addEventListener(
+    'change',
+    renderRoster
+  );
+
+  /* STATISTICS SEARCH */
+
   byId('stats-search').addEventListener(
     'input',
     renderStatistics
   );
 
-  /* New depth chart search events */
+  /* DEPTH CHART SEARCH AND FILTERS */
 
   byId('depth-search').addEventListener(
     'input',
-    renderDepthSearch
+    updateDepthFilters
   );
 
   byId('clear-depth-search').addEventListener(
@@ -1668,12 +2758,24 @@ function initialiseApp() {
     clearDepthSearch
   );
 
+  byId('depth-position-filter').addEventListener(
+    'change',
+    updateDepthFilters
+  );
+
+  byId('depth-availability-filter').addEventListener(
+    'change',
+    updateDepthFilters
+  );
+
   byId('depth-search').addEventListener(
     'keydown',
     event => {
 
       if (event.key === 'Escape') {
+
         clearDepthSearch();
+
       }
 
     }
@@ -1685,7 +2787,9 @@ function initialiseApp() {
 
 }
 
-/* START APPLICATION */
+/* ==================================================
+   START APPLICATION
+   ================================================== */
 
 if (document.readyState === 'loading') {
 
